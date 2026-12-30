@@ -1,5 +1,6 @@
 # Sestante
 
+[![CI](https://github.com/AGESCI-Campania/sestante/actions/workflows/ci.yml/badge.svg)](https://github.com/AGESCI-Campania/sestante/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Powered by Authentik](https://img.shields.io/badge/powered%20by-Authentik-fb5607.svg)
 ![Docker Compose](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED.svg)

@@ -1,0 +1,43 @@
+# CI di Sestante (archetipo C: solo configurazione e script), linee guida § 11.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: shellcheck
+        # Immagine con versione fissata (mai :latest); legge .shellcheckrc del repo
+        run: docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.12.0 -x scripts/*.sh
+      - name: Bit eseguibile committato
+        # Si controlla il modo registrato in git (100755), non quello del filesystem
+        run: |
+          esito=0
+          for f in scripts/installa.sh scripts/aggiorna.sh scripts/backup.sh scripts/permessi_gestione_utenti.sh; do
+            if [[ "$(git ls-files -s -- "$f")" != 100755\ * ]]; then
+              echo "::error file=$f::$f manca o non è committato con modo 100755"
+              esito=1
+            fi
+          done
+          exit "$esito"
+      - name: _comune.sh identico a quello del frontend
+        # Eseguito anche se un controllo precedente fallisce: dipende da un altro repo
+        if: ${{ !cancelled() }}
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-web-frontend/main/scripts/_comune.sh -o /tmp/_comune.sh
+          diff -u /tmp/_comune.sh scripts/_comune.sh
+      - name: Compose valido
+        # Le due variabili obbligatorie sono vuote nel template: valori fittizi, solo per la validazione
+        if: ${{ !cancelled() }}
+        run: |
+          cp .env.template .env
+          sed -i -e 's/^PG_PASS=.*/PG_PASS=ci/' -e 's/^AUTHENTIK_SECRET_KEY=.*/AUTHENTIK_SECRET_KEY=ci/' .env
+          docker compose config --quiet
