@@ -1,12 +1,12 @@
 # Sestante — Identity Provider SSO per le piattaforme AGESCI Campania
-### Documento di progettazione · Sessione dedicata, propedeutica allo scaffold di Bussola
+### Documento di progettazione
 
-> Documento di **architettura e progettazione**, non di implementazione.
-> Nome del progetto provvisorio: **Sestante** (strumento di navigazione, coerente col filo
-> nautico Plancia/Bussola — da confermare o cambiare, §10.1).
-> Decisione presa: adottiamo **Authentik** come Identity Provider invece di costruire un
+> Documento di **architettura e progettazione**, non di implementazione. Le decisioni sono
+> numerate al § 10.
+> **Sestante** è uno strumento di navigazione, coerente col filo nautico Plancia/Bussola.
+> Decisione di partenza: adottiamo **Authentik** come Identity Provider invece di costruire un
 > provider OIDC custom in Django. Questo documento disegna come Authentik si inserisce
-> nell'ecosistema AGESCI Campania (Plancia, Bussola, Catello, futuri), non come funziona
+> nell'ecosistema AGESCI Campania (Plancia, Tana, Bussola, Catello, futuri), non come funziona
 > Authentik internamente (per quello, la documentazione ufficiale resta la fonte primaria).
 
 ---
@@ -36,13 +36,14 @@ nella sessione precedente.
 
 ## 3. Architettura di deployment
 
-Sestante è un **servizio a sé**, con il proprio `docker-compose` (server + worker + PostgreSQL
-+ Redis, come da immagine ufficiale Authentik), esposto su un proprio (sotto)dominio, es.
-`auth.agescicampania.net`. Non condivide database né processi con nessuna piattaforma — questo
+Sestante è un **servizio a sé**, con il proprio `docker-compose` (server + worker + PostgreSQL,
+dal compose ufficiale di Authentik, che non usa più Redis), esposto su
+`auth.agescicampania.net` dal reverse proxy Caddy comune (D-09). Non condivide database né
+processi con nessuna piattaforma — questo
 è il punto centrale della decisione presa nella sessione precedente (§8bis.1 del documento
 Bussola): un problema in una piattaforma non deve poter compromettere l'accesso alle altre.
 
-Ogni piattaforma (Plancia, Bussola, Catello, future) resta un progetto Django indipendente,
+Ogni piattaforma (Plancia, Tana, Bussola, Catello, future) resta un progetto Django indipendente,
 con il proprio database, che si limita a **fidarsi** dell'identità e dei ruoli globali
 dichiarati da Sestante.
 
@@ -54,8 +55,12 @@ scope, chiavi di firma; l'Application è ciò che viene assegnato agli utenti/gr
 l'accesso):
 
 - `Provider: Plancia` / `Application: Plancia`
+- `Provider: Tana` / `Application: Tana`
 - `Provider: Bussola` / `Application: Bussola`
 - `Provider: Catello` / `Application: Catello`
+
+La configurazione è un blueprint per piattaforma, `blueprints/provider-<slug>.yaml`; il contratto
+verso le piattaforme è [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md).
 
 **Ruoli globali come Gruppi**: si creano due Gruppi Authentik, es. `admin-multipiattaforma` e
 `segreteria`. Authentik include già di serie un claim `groups` nel token (tramite lo scope
@@ -88,7 +93,8 @@ Flusso al login:
    claim `groups`; il ruolo locale non viene mai toccato dal flusso SSO.
 
 **MFA**: si sposta a vivere solo su Sestante. Le piattaforme non richiedono più MFA in
-autonomia — altrimenti l'SSO non elimina davvero il re-login, come discusso.
+autonomia — altrimenti l'SSO non elimina davvero il re-login (D-06). Con l'accesso via Google o
+Apple vale invece la MFA del provider (D-13, da rivedere).
 
 ## 6. Il modulo di consultazione cross-piattaforma (in Bussola)
 
@@ -110,8 +116,9 @@ resta quindi un pannello su misura, non qualcosa che Authentik offre già pronto
 
 ## 7. Migrazione degli utenti esistenti
 
-Plancia e Catello hanno già utenti reali con account `django-allauth` locali (email, MFA,
-eventuali social provider collegati). Passare all'SSO richiede una strategia di
+Plancia ha già utenti reali con account `django-allauth` locali (email, MFA, eventuali social
+provider collegati); Catello non è mai stato in produzione e non ha utenti da migrare.
+Passare all'SSO richiede una strategia di
 riconciliazione, non un semplice switch:
 
 - **Collegamento per email**: al primo login SSO su una piattaforma esistente, se l'email
@@ -120,53 +127,60 @@ riconciliazione, non un semplice switch:
   intatto.
 - **Popolamento iniziale di Sestante**: gli utenti vanno comunque creati/importati in Authentik
   prima del rollout (es. da un export delle anagrafiche esistenti) — è un'attività operativa a
-  sé, da pianificare quando affrontiamo l'implementazione.
+  sé (`TODO.md`, § 3).
 - **Periodo di transizione**: ha senso mantenere il login locale (email+password/MFA) attivo
   in parallelo all'SSO per un periodo, non disattivarlo di colpo, per non bloccare fuori
   nessuno in caso di problemi di configurazione.
 
 ## 8. Sicurezza
 
-- Client secret di ogni Provider Authentik trattati come segreti (mai committati — coerente
-  con la bonifica già in corso su Bussola).
+- Client secret di ogni Provider Authentik trattati come segreti, mai committati.
 - Comunicazione Sestante↔piattaforme solo HTTPS.
 - Il token di servizio usato dal modulo di Bussola per leggere l'API di Authentik ha permessi
   minimi necessari (sola lettura su utenti/gruppi), non un token amministrativo pieno.
 - Backup del database di Sestante trattato con la massima priorità: è la fonte di verità per
-  l'accesso a *tutte* le piattaforme.
+  l'accesso a *tutte* le piattaforme (D-10).
 
 ## 9. Roadmap a fasi
 
 - **Fase 0 — Deploy di Sestante**: docker-compose dedicato, dominio proprio, primo
   amministratore, configurazione base (senza ancora nessuna piattaforma collegata).
-- **Fase 1 — Prima integrazione pilota**: una sola piattaforma (da scegliere, §10.3) collegata
+- **Fase 1 — Prima integrazione pilota**: una sola piattaforma (Plancia, D-04) collegata
   come client OIDC, per validare il pattern end-to-end (login, provisioning, claim dei ruoli
   globali) prima di estenderlo.
 - **Fase 2 — Migrazione utenti esistenti** sulla piattaforma pilota, con collegamento per email
   e periodo di transizione (§7).
-- **Fase 3 — Estensione alle altre piattaforme**: Catello (mai stato in produzione, quindi
+- **Fase 3 — Estensione alle altre piattaforme**: Tana, Catello (mai stato in produzione, quindi
   integrazione diretta senza migrazione utenti) e Bussola nel suo scaffold da zero, che nasce
   quindi già "SSO-ready" invece di dover essere ritoccata.
 - **Fase 4 — Modulo di consultazione cross-piattaforma** in Bussola (§6).
 
-## 10. Decisioni prese
+## 10. Decisioni
 
-1. **Nome definitivo**: **Sestante**.
-2. **Dominio**: `auth.agescicampania.net`.
-3. **Piattaforma pilota per la Fase 1**: **Plancia** — corretto rispetto alla prima ipotesi:
-   Catello non è mai stato usato in produzione, quindi non ha utenti reali su cui validare
-   davvero il pattern (login, provisioning, claim dei ruoli globali, migrazione per email).
-   Plancia ha utenti reali fin da subito ed è quindi l'unica scelta che verifica il flusso
-   sotto condizioni vere. Il rischio si gestisce con il periodo di transizione (§10.4) e
-   mantenendo il login locale attivo in parallelo finché l'SSO non è verificato stabile.
-4. **Periodo di transizione (§7)**: **60 giorni** dalla migrazione della piattaforma pilota,
-   con disattivazione del login locale subordinata alla verifica che tutti gli utenti attivi
-   abbiano effettuato almeno un login SSO riuscito — non una scadenza a calendario cieca.
-5. **Amministrazione di Sestante**: un **piccolo gruppo ristretto (2-3 persone)** fin da
-   subito, non un singolo account — è il punto singolo di fallimento per l'accesso a tutto
-   l'ecosistema, va evitato un bus factor di 1 fin dall'inizio.
+Codici stabili `D-xx`: non si riusano e non si rinumerano. Una decisione superata resta in elenco
+con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto iniziale (entro il
+2026-07-01), scritte senza data propria. Le modifiche le approva chi ha in carico il progetto.
+
+| Codice | Data | Decisione | Dettagli |
+|---|---|---|---|
+| D-01 | iniziale | L'Identity Provider è **Authentik** configurato, non un'app Django propria | § 2 |
+| D-02 | iniziale | Il nome è **Sestante** | — |
+| D-03 | iniziale, dominio dal 2026-11-13 | Il dominio è `auth.agescicampania.net`. `agescicampania.org` è abbandonato per un problema con il registrar, prima della produzione: host, URL ed email sono tutti su `.net` | — |
+| D-04 | iniziale | Piattaforma pilota: **Plancia**. Ha utenti reali; Catello non è mai stato in produzione, quindi non verificherebbe il flusso in condizioni vere | § 9 |
+| D-05 | iniziale | Ruoli globali come gruppi Authentik `admin-multipiattaforma` e `segreteria`, nel claim `groups`. I ruoli locali restano alle piattaforme | § 4 |
+| D-06 | iniziale | La MFA vive solo su Sestante: le piattaforme collegate non la richiedono di nuovo. Eccezione: D-13 | § 5 |
+| D-07 | iniziale | Transizione di **60 giorni** sulla piattaforma pilota. Il login locale si disattiva solo dopo aver verificato che tutti gli utenti attivi abbiano fatto almeno un login SSO riuscito: non è una scadenza a calendario | § 7 |
+| D-08 | iniziale | Amministrano Sestante **2-3 persone** con account nominali, mai un solo account. `akadmin` non si usa nel lavoro quotidiano | [`docs/installazione.md`](docs/installazione.md) |
+| D-09 | 2026-11-12 | Installazione da zero su un server dedicato, dietro il proxy Caddy di `agesci-campania-web-frontend`. Niente migrazione dalla vecchia istanza, usata solo per prove | § 3 |
+| D-10 | 2026-11-16 | Backup notturno sul server, copiato dal NAS che lo **scarica**: il server non può cancellare le copie | [`docs/BACKUP.md`](docs/BACKUP.md) |
+| D-11 | 2026-11-16 | La segreteria regionale gestisce gli utenti con il gruppo `gestione-utenti`: crea utenti e assegna solo i ruoli globali, senza permessi sugli amministratori | [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
+| D-12 | 2026-11-17 | Accesso con Google e Apple solo per chi ha già un account, collegato per email: nessuna registrazione automatica | [`docs/LOGIN-SOCIAL.md`](docs/LOGIN-SOCIAL.md) |
+| D-13 | 2026-11-17 | Con Google e Apple vale la MFA del provider: Sestante non chiede il proprio secondo fattore. **Da rivedere** rispetto al § 8 delle linee guida (MFA obbligatoria per chi vede dati di minorenni) | [`docs/LOGIN-SOCIAL.md`](docs/LOGIN-SOCIAL.md) |
+| D-14 | 2026-11-17 | L'immagine del profilo la carica l'utente su Sestante; le piattaforme la leggono con lo scope `avatar` | [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 5.1 |
+| D-15 | 2026-11-18 | Le piattaforme possono invitare persone nuove. L'account creato vale solo per la piattaforma che ha invitato; l'invito ha una scadenza e non è monouso; l'email la manda la piattaforma | [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) |
+| D-16 | 2026-11-18 | Nessuna email di verifica nell'iscrizione su invito: vale come prova l'aver ricevuto il link | [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) |
+| D-17 | 2026-12-30 | Il nome degli archivi di backup segue il contratto del frontend; la versione di Authentik sta nel file `versione` dentro l'archivio | [`docs/BACKUP.md`](docs/BACKUP.md) |
 
 ---
 
-*Documento di riferimento per Claude Code. Decisioni fissate: si procede con la Fase 0
-(deploy Sestante) prima di riprendere lo scaffold di Bussola.*
+*Stato delle fasi: tabella «Stato e fasi» in `CLAUDE.md`. Lavori aperti: `TODO.md`.*

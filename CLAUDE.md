@@ -6,7 +6,7 @@ Riferimento di continuità per Claude Code. Documento di progettazione completo:
 ## Cos'è questo progetto
 
 Sestante è l'Identity Provider SSO condiviso per le piattaforme AGESCI Campania (Plancia,
-Bussola, Catello, future). **Non è un'app Django custom**: è un deployment configurato di
+Tana, Bussola, Catello, future). **Non è un'app Django custom**: è un deployment configurato di
 [Authentik](https://goauthentik.io) (open source, MIT license, Python/Django/Celery/PostgreSQL
 sotto il cofano). Il lavoro qui è quasi tutto configurazione (Docker Compose, variabili
 d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
@@ -33,22 +33,32 @@ Questo repo segue le linee guida delle piattaforme AGESCI Campania:
 |---|---|---|---|---|
 | 3.2 | Nessun `CHANGELOG.md`: la storia è nei commit | nessuna release, aggiornamento con `git pull` | — | Andrea Bruno |
 
-## Decisioni prese (non rimetterle in discussione senza confermare con l'utente)
+## Fonte di verità e decisioni
 
-- Nome: **Sestante**. Dominio: `auth.agescicampania.net` (`agescicampania.org` abbandonato per un
-  problema con il registrar, prima della produzione: host, URL ed email sono tutti su `.net`).
-- Piattaforma pilota per la prima integrazione OIDC: **Plancia** (ha utenti reali; Catello non
-  è mai stato usato in produzione, quindi non è un test realistico).
-- Due Gruppi Authentik per i ruoli globali: `admin-multipiattaforma` e `segreteria` — mappati
-  nel claim `groups` del token OIDC (di serie nello scope `profile` di Authentik).
-- MFA vive solo su Sestante; le piattaforme client non la richiedono più in autonomia una
-  volta collegate. Eccezione: con l'accesso via Google/Apple vale la MFA del provider, Sestante non
-  chiede il proprio secondo fattore (decisione 2026-11-17).
-- Periodo di transizione sulla piattaforma pilota: 60 giorni, con disattivazione del login
-  locale subordinata alla verifica che tutti gli utenti attivi abbiano fatto almeno un login
-  SSO riuscito (non una scadenza a calendario cieca).
-- Amministrazione di Sestante: gruppo ristretto di 2-3 persone fin da subito, mai un solo
-  account (bus factor).
+La specifica è `Sestante_Progettazione.md`: le decisioni sono numerate al § 10 (`D-xx`). Non
+rimetterle in discussione senza confermare con l'utente; una decisione nuova si aggiunge lì, con la
+data, nello stesso commit. Le più importanti:
+
+- Dominio `auth.agescicampania.net`, mai `.org` (D-03). Pilota: Plancia (D-04).
+- Ruoli globali = gruppi `admin-multipiattaforma` e `segreteria`, nel claim `groups` (di serie
+  nello scope `profile` di Authentik); i ruoli locali restano alle piattaforme (D-05).
+- MFA solo su Sestante (D-06), tranne con Google/Apple, dove vale quella del provider (D-13,
+  **da rivedere** con l'utente rispetto al § 8 delle linee guida).
+- Login locale della pilota: 60 giorni di transizione, si disattiva solo dopo aver verificato un
+  login SSO riuscito per tutti gli utenti attivi (D-07).
+- Amministratori nominali, 2-3 persone, mai un solo account (D-08).
+
+## Stato e fasi
+
+| Fase | Contenuto | Stato |
+|---|---|---|
+| 0 | Deploy di Sestante sul server dedicato | fatta: amministratori nominali attivi, vecchio server spento. Da completare: backup notturno e copia sul NAS, prova di ripristino |
+| 1 | Prima integrazione: Plancia | fatta: attiva da Plancia 3.0.0 (registro in `docs/INTEGRAZIONE-SSO.md` § 9) |
+| 2 | Migrazione degli utenti di Plancia e transizione | da verificare con l'utente |
+| 3 | Altre piattaforme: Tana, Catello, Bussola | Tana collegata (inviti da verificare); Catello e Bussola da fare |
+| 4 | Modulo di consultazione dei ruoli in Bussola | da fare |
+
+Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
 
 ## Convenzioni specifiche
 
@@ -73,7 +83,7 @@ Questo repo segue le linee guida delle piattaforme AGESCI Campania:
 - CI (`.github/workflows/ci.yml`): shellcheck, bit eseguibile, `docker compose config`,
   `_comune.sh` uguale a quello del frontend. Se fallisce solo l'ultimo, il frontend è cambiato:
   rileggere il contratto e ricopiare il file.
-- Backup: `scripts/backup.sh` (DB + `.env` + `data/` + `secrets/`), timer systemd `sestante-backup.timer`
+- Backup: `scripts/backup.sh` (DB + `.env` + `data/` + `secrets/` + `versione`), timer systemd `sestante-backup.timer`
   installato da `installa_backup_systemd` in `scripts/_sestante.sh`; procedura in `docs/BACKUP.md`.
 - Segreteria regionale: gruppo `gestione-utenti` (crea utenti, assegna solo i ruoli globali, mai
   permessi sugli amministratori), `blueprints/rbac-gestione-utenti.yaml` + timer orario
@@ -103,49 +113,21 @@ Questo repo segue le linee guida delle piattaforme AGESCI Campania:
 - Collegamento di una piattaforma client: `docs/INTEGRAZIONE-SSO.md` è il contratto verso gli
   agenti degli altri repo (endpoint, claim, blueprint Provider, comportamento richiesto); se
   cambia una regola qui, aggiornarlo nello stesso commit.
-- Nuova versione di Authentik: riscaricare il compose ufficiale (punto 1 sotto), aggiornare
+- Installazione, configurazione iniziale e problemi comuni: `docs/installazione.md`, da aggiornare
+  nello stesso commit di ogni modifica a script, variabili, servizi o passi manuali.
+- Nuova versione di Authentik: riscaricare il compose ufficiale
+  (`wget -O docker-compose.yml https://goauthentik.io/docker-compose.yml`), aggiornare
   `AUTHENTIK_TAG` in `.env.template`, commit e push, poi `scripts/aggiorna.sh` sul server.
 
-## Task operativi — Fase 0 (deploy base, nessuna piattaforma ancora collegata)
+## Cosa NON fare
 
-Segui l'ordine; verifica sempre la documentazione ufficiale corrente
-(`https://docs.goauthentik.io/install-config/`) prima di eseguire un passo, perché versioni e
-dettagli di configurazione cambiano.
-
-1. **Non scrivere il docker-compose.yml a mano.** Scaricare quello ufficiale:
-   `wget -O docker-compose.yml https://goauthentik.io/docker-compose.yml`
-   La documentazione ufficiale raccomanda esplicitamente questo approccio invece di scriverlo
-   da zero, e di ripetere il download ad ogni upgrade di versione.
-2. Popolare `.env` a partire da `.env.template` (incluso in questo repo) — generare
-   `PG_PASS` e `AUTHENTIK_SECRET_KEY` con `openssl rand -base64`, mai valori inventati o
-   deboli.
-3. Fissare il tag immagine a una versione specifica (mai `:latest`, che è deprecato e non si
-   aggiorna più) — verificare l'ultima versione stabile al momento dell'esecuzione.
-4. Valutare l'uso delle variabili `AUTHENTIK_BOOTSTRAP_EMAIL` /
-   `AUTHENTIK_BOOTSTRAP_PASSWORD` / `AUTHENTIK_BOOTSTRAP_TOKEN` per automatizzare la creazione
-   del primo account amministratore invece del flusso manuale via UI — utile per rendere il
-   deploy ripetibile.
-5. `docker compose pull && docker compose up -d`, poi verificare lo stato di salute dei
-   container (postgresql, redis, server, worker).
-6. Primo accesso su `/if/flow/initial-setup/`, creazione dell'account amministratore
-   nominale (non `akadmin` per l'uso quotidiano — coerente con la decisione "gruppo ristretto
-   di 2-3 persone", da creare come account separati, non condivisi).
-7. Configurare l'email globale (`AUTHENTIK_EMAIL__*`) per notifiche/recupero accesso.
-8. Creare i due Gruppi globali `admin-multipiattaforma` e `segreteria` — **preferibilmente
-   come Blueprint YAML** versionato in questo repo (cartella `blueprints/`) invece che a mano
-   in UI, verificando lo schema Blueprint corrente nella documentazione ufficiale prima di
-   scriverlo (lo schema può differire da versione a versione, non fidarsi di esempi trovati
-   altrove senza verificarli contro l'istanza installata).
-9. **Non procedere alla Fase 1** (collegamento di Plancia) senza conferma esplicita
-   dell'utente: la Fase 0 si considera conclusa quando Sestante è raggiungibile, ha
-   amministratori nominali configurati, e i due gruppi globali esistono.
-
-## Cosa NON fare in questa fase
-
-- Non collegare ancora nessuna piattaforma client (Plancia/Bussola/Catello) — è Fase 1,
-  successiva e da confermare separatamente.
-- Non disattivare il login locale di nessuna piattaforma esistente.
-- Non usare l'account `akadmin` di default per l'uso quotidiano dopo il setup iniziale.
+- Non collegare una piattaforma nuova senza conferma esplicita dell'utente.
+- Non disattivare il login locale di nessuna piattaforma (D-07).
+- Non usare `akadmin` nel lavoro quotidiano (D-08).
+- Non scrivere `docker-compose.yml` a mano: è quello ufficiale di Authentik, le nostre modifiche
+  stanno in `docker-compose.override.yml`. Mai il tag `:latest`.
+- Non fidarsi di esempi di blueprint trovati altrove: lo schema cambia da versione a versione, si
+  verifica sulla documentazione corrente e sull'istanza installata.
 
 ## Dati privati
 

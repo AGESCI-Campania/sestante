@@ -4,10 +4,10 @@
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Powered by Authentik](https://img.shields.io/badge/powered%20by-Authentik-fb5607.svg)
 ![Docker Compose](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED.svg)
-![Status](https://img.shields.io/badge/status-in%20configurazione-yellow.svg)
+![Status](https://img.shields.io/badge/status-in%20produzione-brightgreen.svg)
 
-Identity Provider SSO condiviso per le piattaforme AGESCI Campania (Plancia, Bussola, Catello
-e future). Basato su [Authentik](https://goauthentik.io) (open source, MIT).
+Identity Provider SSO condiviso per le piattaforme AGESCI Campania (Plancia, Tana, Bussola,
+Catello e future). Basato su [Authentik](https://goauthentik.io) (open source, MIT).
 
 Questo repository contiene la configurazione di deployment (Docker Compose, variabili
 d'ambiente, Blueprints) — non è un'applicazione Django custom.
@@ -20,6 +20,7 @@ d'ambiente, Blueprints) — non è un'applicazione Django custom.
 - [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) — **come collegare una piattaforma a
   Sestante** (da dare agli agenti degli altri repo:
   <https://raw.githubusercontent.com/AGESCI-Campania/sestante/main/docs/INTEGRAZIONE-SSO.md>)
+- [`docs/installazione.md`](docs/installazione.md) — installazione, configurazione iniziale e aggiornamento sul server
 - [`docs/BACKUP.md`](docs/BACKUP.md) — backup notturno, copia su NAS, ripristino
 - [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) — cosa può fare la segreteria regionale (gruppo `gestione-utenti`)
 - [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) — inviti creati dalle piattaforme, account validi per la sola piattaforma che invita
@@ -39,14 +40,15 @@ git clone https://github.com/AGESCI-Campania/sestante.git /opt/sestante
 
 ## Stato
 
-Istanza di test validata (Plancia collegata via OIDC); reinstallazione pulita su server
-dedicato in preparazione (vedi `TODO.md`, sezione 0).
+In produzione sul server dedicato, `https://auth.agescicampania.net`. Stato delle fasi in
+`CLAUDE.md`, lavori aperti in `TODO.md`.
 
 ## Piattaforme collegate
 
 | Piattaforma | Stato |
 |---|---|
-| Plancia | Non ancora collegata (pilota previsto) |
+| Plancia | Collegata |
+| Tana | Collegata |
 | Bussola | Non ancora collegata (nascerà SSO-ready) |
 | Catello | Non ancora collegata |
 
