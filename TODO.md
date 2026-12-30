@@ -12,8 +12,8 @@ fasi in `CLAUDE.md`.
 - [ ] Fare almeno una prova di ripristino (stessa guida, in fondo)
 - [ ] Verificare il gruppo `gestione-utenti` con una persona della segreteria
       ([`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md))
-- [ ] Verificare se Tana usa già gli inviti (token `svc-tana` nel suo `.env`) e aggiornare il registro
-      in [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 9
+- [ ] Quando Tana esce dalla versione di prova: aggiornare il registro in
+      [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 9, `README.md` e la tabella delle fasi
 - [ ] Rivedere la MFA con Google e Apple (D-13) rispetto al § 8 delle linee guida
 
 ---

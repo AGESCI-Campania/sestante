@@ -48,7 +48,7 @@ In produzione sul server dedicato, `https://auth.agescicampania.net`. Stato dell
 | Piattaforma | Stato |
 |---|---|
 | Plancia | Collegata |
-| Tana | Collegata |
+| Tana | Collegata (piattaforma in versione di prova) |
 | Bussola | Non ancora collegata (nascerà SSO-ready) |
 | Catello | Non ancora collegata |
 
