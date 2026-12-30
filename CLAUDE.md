@@ -11,6 +11,28 @@ Bussola, Catello, future). **Non è un'app Django custom**: è un deployment con
 sotto il cofano). Il lavoro qui è quasi tutto configurazione (Docker Compose, variabili
 d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
 
+## Linee guida comuni
+
+Questo repo segue le linee guida delle piattaforme AGESCI Campania:
+<https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
+
+- **Linee guida: v1.0** — se la versione pubblicata è più recente, leggere le «Azioni per i
+  progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
+- **Archetipo**: C (servizio configurato: Authentik). Le sezioni su Django (§ 6) e interfaccia
+  (§ 7) non si applicano. Niente release (§ 12): ogni commit su `main` arriva in produzione con
+  `scripts/aggiorna.sh`, quindi va trattato come un rilascio.
+- Contratto vincolante per il deploy:
+  <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-web-frontend/main/docs/INTEGRAZIONE.md>
+- Questo repo **è proprietario** del contratto `docs/INTEGRAZIONE-SSO.md`, richiamato ai § 0.2 e
+  § 9 delle linee guida: se cambia una regola qui che rende falso quel riassunto, segnalarlo
+  all'utente perché aggiorni le linee guida.
+
+### Deroghe alle linee guida
+
+| § | Cosa si fa invece | Perché | Decisione | Approvata da |
+|---|---|---|---|---|
+| 3.2 | Nessun `CHANGELOG.md`: la storia è nei commit | nessuna release, aggiornamento con `git pull` | — | Andrea Bruno |
+
 ## Decisioni prese (non rimetterle in discussione senza confermare con l'utente)
 
 - Nome: **Sestante**. Dominio: `auth.agescicampania.net` (`agescicampania.org` abbandonato per un
@@ -28,15 +50,12 @@ d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
 - Amministrazione di Sestante: gruppo ristretto di 2-3 persone fin da subito, mai un solo
   account (bus factor).
 
-## Convenzioni del progetto (stesse di Plancia/Catello/Bussola)
+## Convenzioni specifiche
 
-- Licenza MIT, copyright Andrea Bruno — file `LICENSE` già incluso.
-- README con badge shields.io.
-- `.gitignore` che esclude `.env`, dati/volumi Docker, certificati — **mai committare
-  segreti** (client secret dei Provider, `AUTHENTIK_SECRET_KEY`, password PostgreSQL).
-- Tutto ciò che è configurazione riproducibile va preferibilmente espresso come codice
-  (Blueprints YAML di Authentik, o script idempotenti), non come click manuali in UI non
-  documentati — coerente con lo spirito "tutto tracciabile in git" degli altri progetti.
+- **Mai committare i segreti di Authentik**: client secret dei Provider, `AUTHENTIK_SECRET_KEY`,
+  password PostgreSQL, token degli account di servizio, chiave Apple in `secrets/`.
+- Configurazione come codice: Blueprints YAML di Authentik o script idempotenti, non click
+  manuali in UI non documentati.
 
 ## Deploy e aggiornamento (da 2026-11)
 
@@ -49,8 +68,11 @@ d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
   allineamento `AUTHENTIK_TAG` al default di `docker-compose.yml`, riapplicazione blueprint).
   Entrambi installano/aggiornano la unit systemd `sestante.service` (dopo quella del proxy)
   con `installa_servizio_systemd`; senza sudo stampano il comando per l'amministratore.
-  Funzioni condivise in `scripts/_comune.sh` (copia identica di quello del repo frontend) e
-  `scripts/_sestante.sh` (elenco blueprint, backup notturno).
+  Funzioni condivise in `scripts/_comune.sh` (copia identica di quello del repo frontend: mai
+  modificarla qui, si ricopia) e `scripts/_sestante.sh` (elenco blueprint, chiamate ai timer).
+- CI (`.github/workflows/ci.yml`): shellcheck, bit eseguibile, `docker compose config`,
+  `_comune.sh` uguale a quello del frontend. Se fallisce solo l'ultimo, il frontend è cambiato:
+  rileggere il contratto e ricopiare il file.
 - Backup: `scripts/backup.sh` (DB + `.env` + `data/` + `secrets/`), timer systemd `sestante-backup.timer`
   installato da `installa_backup_systemd` in `scripts/_sestante.sh`; procedura in `docs/BACKUP.md`.
 - Segreteria regionale: gruppo `gestione-utenti` (crea utenti, assegna solo i ruoli globali, mai
@@ -124,3 +146,9 @@ dettagli di configurazione cambiano.
   successiva e da confermare separatamente.
 - Non disattivare il login locale di nessuna piattaforma esistente.
 - Non usare l'account `akadmin` di default per l'uso quotidiano dopo il setup iniziale.
+
+## Dati privati
+
+Questi percorsi contengono dati privati. Mai aggiungerli con `git add -f`, mai committarli, mai
+caricarne o incollarne il contenuto altrove: `.env`, `note/`, `tmp/`,
+`.claude/settings.local.json`.
