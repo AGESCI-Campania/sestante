@@ -18,6 +18,9 @@ Questo repo segue le linee guida delle piattaforme AGESCI Campania:
 
 - **Linee guida: v1.1** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
+- **A ogni nuovo sviluppo, prima di iniziare**: controllare se è uscita una versione nuova delle
+  linee guida, se il contratto del frontend è cambiato e se `scripts/_comune.sh` è ancora identico
+  al suo; riferire all'utente se il repo è conforme e cosa manca.
 - **Archetipo**: C (servizio configurato: Authentik). Le sezioni su Django (§ 6) e interfaccia
   (§ 7) non si applicano. Niente release (§ 12): ogni commit su `main` arriva in produzione con
   `scripts/aggiorna.sh`, quindi va trattato come un rilascio.
