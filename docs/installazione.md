@@ -69,9 +69,8 @@ Senza la variabile, lo script chiede l'email. Lo script:
 
 **Annotare subito la password di `akadmin`**: viene mostrata una sola volta.
 
-Se lo script si ferma prima della fine, correggere l'errore e rilanciarlo: non rigenera `.env`.
-In questo caso però non stampa la password e non la cancella. La si legge in `.env`
-(`AUTHENTIK_BOOTSTRAP_PASSWORD`). Dopo il primo accesso, svuotare quella riga a mano.
+Se lo script si ferma prima della fine, correggere l'errore e rilanciarlo: non rigenera `.env` e,
+quando arriva in fondo, stampa la password iniziale e la cancella da `.env`.
 
 ### 3. Permessi di `data/`
 
