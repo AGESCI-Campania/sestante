@@ -16,7 +16,7 @@ d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
 Questo repo segue le linee guida delle piattaforme AGESCI Campania:
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v1.0** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v1.1** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **Archetipo**: C (servizio configurato: Authentik). Le sezioni su Django (§ 6) e interfaccia
   (§ 7) non si applicano. Niente release (§ 12): ogni commit su `main` arriva in produzione con
