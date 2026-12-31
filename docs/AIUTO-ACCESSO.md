@@ -2,8 +2,7 @@
 
 Guida per chi usa le piattaforme regionali (Tana, Plancia…) con l'accesso
 **«SSO AGESCI Campania»**, cioè con la pagina *Accedi* che ha il logo AGESCI Campania. Quasi tutti
-i problemi si risolvono da soli in pochi minuti: serve solo poter leggere l'email con cui sei
-registrato.
+i problemi si risolvono da soli in pochi minuti.
 
 Cerca il tuo caso:
 
@@ -43,14 +42,15 @@ scegli **Chiavi di recupero**…
 Se la scelta non compare, non hai codici di recupero: passa al punto c.
 
 **c) Hai una passkey** (impronta, Face ID, Windows Hello) **su un altro dispositivo?** Apri la
-pagina di accesso da quel dispositivo: il browser propone la passkey e non servono né password
+pagina di accesso da quel dispositivo e clicca **Accedi con una passkey**: non servono né password
 né codice.
 
-**d) Nessuna delle tre?** Usa la procedura della [password dimenticata](#2-ho-dimenticato-la-password),
-anche se la password la ricordi: con il link che ricevi per email entri **senza** il codice
-dell'app.
+**d) Nessuna delle tre?** Serve un amministratore: [scrivigli](#6-quando-scrivere-allamministratore).
+Dopo aver verificato che sei tu, toglie il vecchio telefono dal tuo account, e al prossimo accesso
+Sestante ti fa collegare quello nuovo. La procedura della password dimenticata qui non basta: anche
+quella chiede il codice.
 
-Una volta dentro, in tutti i casi, vai al punto 4 e [collega il telefono nuovo](#4-collegare-il-telefono-nuovo).
+Se sei entrato con a, b o c, vai al punto 4 e [collega il telefono nuovo](#4-collegare-il-telefono-nuovo).
 
 ## 2. Ho dimenticato la password
 
@@ -76,14 +76,17 @@ Una volta dentro, in tutti i casi, vai al punto 4 e [collega il telefono nuovo](
 
    ![Conferma dell'indirizzo](img/aiuto-accesso/06-conferma.png)
 
-6. Scegli la nuova password, scrivila due volte e clicca **Continua**.
+6. Inserisci il **codice di autenticazione** dell'app, o usa la passkey o un codice di recupero, come
+   in un accesso normale. Se non hai più nessuno dei tre, vedi il [punto 1](#1-ho-perso-o-cambiato-il-telefono-con-lapp-dei-codici).
+
+   ![Codice di autenticazione](img/aiuto-accesso/06b-codice-recupero-password.png)
+
+7. Scegli la nuova password, scrivila due volte e clicca **Continua**.
 
    ![Nuova password](img/aiuto-accesso/07-nuova-password.png)
 
 Sei dentro: vedi l'elenco delle piattaforme a cui puoi accedere. Da qui, o dalla piattaforma come
 sempre, entri con la nuova password.
-
-Se eri qui perché hai perso il telefono, ora vai al punto 4 e [collega il telefono nuovo](#4-collegare-il-telefono-nuovo).
 
 ## 3. L'email non arriva
 
@@ -134,8 +137,9 @@ Sempre in **Impostazioni → Credenziali**, clicca **Iscrivi** e aggiungi:
 
   ![Codici di recupero](img/aiuto-accesso/13-codici-recupero.png)
 
-- Se vuoi, una **passkey** sul computer che usi di solito: un secondo metodo indipendente dal
-  telefono.
+- Una **passkey** sul computer che usi di solito: scegli **Passkey o chiave di sicurezza** e conferma
+  con impronta, volto o PIN. È un secondo metodo indipendente dal telefono, e dalla volta dopo entri
+  con **Accedi con una passkey**, senza password né codice.
 
 Alla fine in *Dispositivi MFA* devi vedere almeno l'app e i codici di recupero.
 
@@ -145,6 +149,7 @@ Alla fine in *Dispositivi MFA* devi vedere almeno l'app e i codici di recupero.
 
 Solo in questi casi, che non puoi risolvere da solo:
 
+- hai perso il telefono e non hai né codici di recupero né una passkey (punto 1);
 - non puoi più leggere l'email con cui sei registrato (indirizzo chiuso o cambiato);
 - l'email di recupero non arriva neanche dopo i controlli del punto 3;
 - dopo l'accesso una piattaforma ti risponde che non hai il permesso di entrare. Gli account

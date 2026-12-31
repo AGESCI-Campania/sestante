@@ -2,7 +2,7 @@ version: 1
 metadata:
   name: Sestante - Accesso con Google
 
-# Procedura completa (Google Cloud Console, .env, verifica): docs/LOGIN-SOCIAL.md.
+# Procedura completa (Google Cloud Console, .env, verifica): docs/MFA-GOOGLE-APPLE.md.
 # La sorgente esiste sempre, ma è attiva (pulsante sulla pagina di login) solo con entrambe le
 # credenziali in .env: senza, resta spenta con valori segnaposto.
 entries:
@@ -19,5 +19,5 @@ entries:
       # indirizzi); nessuna registrazione automatica per gli sconosciuti.
       user_matching_mode: email_link
       enrollment_flow: null
-      # Flow di default: nessun secondo fattore su Sestante, vale quello dell'account Google/Apple
-      authentication_flow: !Find [authentik_flows.flow, [slug, default-source-authentication]]
+      # Dopo Google si chiede sempre il secondo fattore di Sestante (flow-accesso-social.yaml)
+      authentication_flow: !Find [authentik_flows.flow, [slug, sestante-accesso-social]]

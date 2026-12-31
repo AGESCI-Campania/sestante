@@ -56,6 +56,37 @@ entries:
       webauthn_user_verification: required
       not_configured_action: deny
 
+  # Lo stesso accesso con un collegamento visibile sotto il modulo di login (passwordless_flow
+  # qui sotto), per chi non nota la proposta del browser o usa un browser che non la fa.
+  - model: authentik_flows.flow
+    identifiers:
+      slug: sestante-accesso-passkey
+    attrs:
+      name: Sestante - Accesso con passkey
+      title: Accedi con una passkey
+      designation: authentication
+      authentication: require_unauthenticated
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, sestante-accesso-passkey]]
+      order: 10
+    attrs:
+      stage: !Find [authentik_stages_authenticator_validate.authenticatorvalidatestage, [name, sestante-passkey-login]]
+      evaluate_on_plan: true
+      re_evaluate_policies: false
+      invalid_response_action: retry
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, sestante-accesso-passkey]]
+      order: 100
+    attrs:
+      stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
+      evaluate_on_plan: true
+      re_evaluate_policies: false
+      invalid_response_action: retry
+
   # user_fields ripetuti (stessi valori di flow-recovery.yaml): il serializer dello stage li
   # richiede anche in un aggiornamento parziale. !Find e non !KeyOf: in fase di verifica del
   # blueprint !KeyOf non risolve lo stage appena definito sopra.
@@ -67,6 +98,7 @@ entries:
         - username
         - email
       webauthn_stage: !Find [authentik_stages_authenticator_validate.authenticatorvalidatestage, [name, sestante-passkey-login]]
+      passwordless_flow: !Find [authentik_flows.flow, [slug, sestante-accesso-passkey]]
       # Pulsanti "Accedi con Google/Apple" (source-google.yaml, source-apple.yaml, applicati
       # prima di questo): compaiono solo se la sorgente è attiva.
       sources:

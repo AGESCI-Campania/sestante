@@ -1,0 +1,55 @@
+version: 1
+metadata:
+  name: Sestante - Flow di accesso con Google e Apple
+
+# Flow usato da source-google.yaml e source-apple.yaml (applicati dopo questo) al posto di
+# default-source-authentication di Authentik, che fa entrare senza secondo fattore. Google e Apple
+# sostituiscono la password; il secondo fattore di Sestante si chiede sempre (D-18), con lo stesso
+# stage del login (flow-authn-mfa.yaml): chi non ne ha uno lo configura qui.
+# Il collegamento fra i due account si salva solo a flow concluso, quindi dopo il secondo fattore.
+entries:
+  - model: authentik_flows.flow
+    id: flow-accesso-social
+    identifiers:
+      slug: sestante-accesso-social
+    attrs:
+      name: Sestante - Accesso con Google e Apple
+      title: Accedi
+      designation: authentication
+      authentication: require_unauthenticated
+
+  # Solo arrivando da Google o Apple, mai aprendo l'indirizzo del flow. In errore nega.
+  - model: authentik_policies_expression.expressionpolicy
+    id: policy-solo-da-sorgente
+    identifiers:
+      name: sestante-accesso-social-solo-da-sorgente
+    attrs:
+      expression: |
+        # Vero solo se si arriva da un provider esterno (blueprint flow-accesso-social.yaml)
+        return ak_is_sso_flow
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      order: 0
+      policy: !KeyOf policy-solo-da-sorgente
+      target: !KeyOf flow-accesso-social
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf flow-accesso-social
+      order: 10
+    attrs:
+      stage: !Find [authentik_stages_authenticator_validate.authenticatorvalidatestage, [name, default-authentication-mfa-validation]]
+      evaluate_on_plan: true
+      re_evaluate_policies: false
+      invalid_response_action: retry
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf flow-accesso-social
+      order: 100
+    attrs:
+      stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
+      evaluate_on_plan: true
+      re_evaluate_policies: false
+      invalid_response_action: retry

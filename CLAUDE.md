@@ -45,8 +45,8 @@ data, nello stesso commit. Le più importanti:
 - Dominio `auth.agescicampania.net`, mai `.org` (D-03). Pilota: Plancia (D-04).
 - Ruoli globali = gruppi `admin-multipiattaforma` e `segreteria`, nel claim `groups` (di serie
   nello scope `profile` di Authentik); i ruoli locali restano alle piattaforme (D-05).
-- MFA solo su Sestante (D-06), tranne con Google/Apple, dove vale quella del provider (D-13,
-  **da rivedere** con l'utente rispetto al § 8 delle linee guida).
+- MFA solo su Sestante (D-06), chiesta sempre: anche dopo Google/Apple (D-18) e nel recupero della
+  password (D-19).
 - Login locale della pilota: 60 giorni di transizione, si disattiva solo dopo aver verificato un
   login SSO riuscito per tutti gli utenti attivi (D-07).
 - Amministratori nominali, 2-3 persone, mai un solo account (D-08).
@@ -93,9 +93,9 @@ Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
   `sestante-permessi.timer`; regole e limite noto di Authentik in `docs/GESTIONE-UTENTI.md`.
 - Accesso con Google/Apple: `blueprints/source-google.yaml`, `source-apple.yaml` (sorgenti spente
   finché mancano le credenziali in `.env`; chiave Apple in `secrets/`, montata nel worker), flow
-  `default-source-authentication` senza MFA di Sestante (accettata quella di Google/Apple, decisione
-  dell'utente 2026-11-17), nessuna registrazione automatica (`email_link`); procedura in
-  `docs/LOGIN-SOCIAL.md`.
+  `sestante-accesso-social` (`blueprints/flow-accesso-social.yaml`) con il secondo fattore di
+  Sestante, nessuna registrazione automatica (`email_link`); procedura in
+  `docs/MFA-GOOGLE-APPLE.md`.
 - Immagine del profilo: `blueprints/flow-avatar.yaml` (flow `sestante-avatar` e
   `sestante-avatar-rimuovi`, collegati da "Aggiorna i tuoi dati"; data-URI in `attributes.avatar`,
   max 512 KB; senza immagine l'emblema `resources/avatar.png`). L'impostazione Avatars non è blueprintabile: la allinea `imposta_avatar` in

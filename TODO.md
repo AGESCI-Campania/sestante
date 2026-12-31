@@ -14,7 +14,6 @@ fasi in `CLAUDE.md`.
       ([`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md))
 - [ ] Quando Tana esce dalla versione di prova: aggiornare il registro in
       [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 9, `README.md` e la tabella delle fasi
-- [ ] Rivedere la MFA con Google e Apple (D-13) rispetto al § 8 delle linee guida
 
 ---
 
@@ -264,11 +263,11 @@ SCIM client per una sincronizzazione bidirezionale automatica senza codice custo
 Google, Microsoft o Apple, senza creare una password separata.
 
 Google e Apple sono pronti: blueprint `source-google.yaml` / `source-apple.yaml`, procedura
-in [`docs/LOGIN-SOCIAL.md`](docs/LOGIN-SOCIAL.md). Resta da fare:
+in [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md). Resta da fare:
 
-- [ ] Google: creare progetto e client su Google Cloud Console, compilare `.env` (docs/LOGIN-SOCIAL.md)
+- [ ] Google: creare progetto e client su Google Cloud Console, compilare `.env` (docs/MFA-GOOGLE-APPLE.md)
 - [ ] Apple: App ID, Services ID e chiave su Apple Developer, `.env` e `secrets/apple-signin.p8`
-- [ ] Verifiche elencate in docs/LOGIN-SOCIAL.md dopo `scripts/aggiorna.sh`
+- [ ] Verifiche elencate in docs/MFA-GOOGLE-APPLE.md dopo `scripts/aggiorna.sh`
 
 Le redirect URI per tutti i provider seguono il pattern:
 `https://auth.agescicampania.net/source/oauth/callback/<slug>/`
@@ -316,7 +315,7 @@ Le redirect URI per tutti i provider seguono il pattern:
         # Per single-tenant sostituire "common" con il tenant ID
         oidc_well_known_url: "https://login.microsoftonline.com/!Env SOCIAL_MICROSOFT_TENANT_ID/v2.0/.well-known/openid-configuration"
         enabled: true
-        authentication_flow: !Find [authentik_flows.flow, [slug, default-source-authentication]]
+        authentication_flow: !Find [authentik_flows.flow, [slug, sestante-accesso-social]]
         enrollment_flow: null
   ```
 

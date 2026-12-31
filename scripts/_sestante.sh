@@ -6,6 +6,7 @@
 BLUEPRINTS=(
 	local/groups-global.yaml
 	local/flow-recovery.yaml
+	local/flow-accesso-social.yaml
 	local/source-google.yaml
 	local/source-apple.yaml
 	local/flow-authn-mfa.yaml

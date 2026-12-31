@@ -93,8 +93,8 @@ Flusso al login:
    claim `groups`; il ruolo locale non viene mai toccato dal flusso SSO.
 
 **MFA**: si sposta a vivere solo su Sestante. Le piattaforme non richiedono più MFA in
-autonomia — altrimenti l'SSO non elimina davvero il re-login (D-06). Con l'accesso via Google o
-Apple vale invece la MFA del provider (D-13, da rivedere).
+autonomia — altrimenti l'SSO non elimina davvero il re-login (D-06). Sestante la chiede sempre: anche
+dopo Google o Apple (D-18) e nel recupero della password (D-19).
 
 ## 6. Il modulo di consultazione cross-piattaforma (in Bussola)
 
@@ -168,18 +168,20 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-03 | iniziale, dominio dal 2026-11-13 | Il dominio è `auth.agescicampania.net`. `agescicampania.org` è abbandonato per un problema con il registrar, prima della produzione: host, URL ed email sono tutti su `.net` | — |
 | D-04 | iniziale | Piattaforma pilota: **Plancia**. Ha utenti reali; Catello non è mai stato in produzione, quindi non verificherebbe il flusso in condizioni vere | § 9 |
 | D-05 | iniziale | Ruoli globali come gruppi Authentik `admin-multipiattaforma` e `segreteria`, nel claim `groups`. I ruoli locali restano alle piattaforme | § 4 |
-| D-06 | iniziale | La MFA vive solo su Sestante: le piattaforme collegate non la richiedono di nuovo. Eccezione: D-13 | § 5 |
+| D-06 | iniziale | La MFA vive solo su Sestante: le piattaforme collegate non la richiedono di nuovo | § 5 |
 | D-07 | iniziale | Transizione di **60 giorni** sulla piattaforma pilota. Il login locale si disattiva solo dopo aver verificato che tutti gli utenti attivi abbiano fatto almeno un login SSO riuscito: non è una scadenza a calendario | § 7 |
 | D-08 | iniziale | Amministrano Sestante **2-3 persone** con account nominali, mai un solo account. `akadmin` non si usa nel lavoro quotidiano | [`docs/installazione.md`](docs/installazione.md) |
 | D-09 | 2026-11-12 | Installazione da zero su un server dedicato, dietro il proxy Caddy di `agesci-campania-web-frontend`. Niente migrazione dalla vecchia istanza, usata solo per prove | § 3 |
 | D-10 | 2026-11-16 | Backup notturno sul server, copiato dal NAS che lo **scarica**: il server non può cancellare le copie | [`docs/BACKUP.md`](docs/BACKUP.md) |
 | D-11 | 2026-11-16 | La segreteria regionale gestisce gli utenti con il gruppo `gestione-utenti`: crea utenti e assegna solo i ruoli globali, senza permessi sugli amministratori | [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
-| D-12 | 2026-11-17 | Accesso con Google e Apple solo per chi ha già un account, collegato per email: nessuna registrazione automatica | [`docs/LOGIN-SOCIAL.md`](docs/LOGIN-SOCIAL.md) |
-| D-13 | 2026-11-17 | Con Google e Apple vale la MFA del provider: Sestante non chiede il proprio secondo fattore. **Da rivedere** rispetto al § 8 delle linee guida (MFA obbligatoria per chi vede dati di minorenni) | [`docs/LOGIN-SOCIAL.md`](docs/LOGIN-SOCIAL.md) |
+| D-12 | 2026-11-17 | Accesso con Google e Apple solo per chi ha già un account, collegato per email: nessuna registrazione automatica | [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md) |
+| D-13 | 2026-11-17 | ~~Con Google e Apple vale la MFA del provider: Sestante non chiede il proprio secondo fattore.~~ **Superata da D-18** | [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md) |
 | D-14 | 2026-11-17 | L'immagine del profilo la carica l'utente su Sestante; le piattaforme la leggono con lo scope `avatar` | [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 5.1 |
 | D-15 | 2026-11-18 | Le piattaforme possono invitare persone nuove. L'account creato vale solo per la piattaforma che ha invitato; l'invito ha una scadenza e non è monouso; l'email la manda la piattaforma | [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) |
 | D-16 | 2026-11-18 | Nessuna email di verifica nell'iscrizione su invito: vale come prova l'aver ricevuto il link | [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) |
 | D-17 | 2026-12-30 | Il nome degli archivi di backup segue il contratto del frontend; la versione di Authentik sta nel file `versione` dentro l'archivio | [`docs/BACKUP.md`](docs/BACKUP.md) |
+| D-18 | 2026-12-31 | Dopo Google e Apple Sestante chiede sempre il proprio secondo fattore, a tutti: Google non garantisce di averne usato uno e i ruoli che vedono dati di minorenni li conoscono solo le piattaforme (§ 8 delle linee guida). La passkey vale da sola per entrambi i passaggi | [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md) |
+| D-19 | 2026-12-31 | Il recupero della password via email chiede il secondo fattore prima della nuova password. Chi li ha persi tutti si rivolge a un amministratore | [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 
 ---
 

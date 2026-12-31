@@ -12,7 +12,7 @@ lasciare tutti fuori. Il backup va quindi tenuto **anche fuori dal server**.
 | `database.sql` | dump PostgreSQL completo (utenti, gruppi, MFA, provider, sessioni…) |
 | `env` | il `.env` del server: contiene `AUTHENTIK_SECRET_KEY` e `PG_PASS`. **Senza la chiave il dump non basta** (MFA, token e segreti cifrati non sarebbero più leggibili) |
 | `data/` | file caricati dalla UI di Authentik |
-| `secrets/` | file segreti letti dai blueprint (chiave Apple `apple-signin.p8`, vedi [LOGIN-SOCIAL.md](LOGIN-SOCIAL.md)) |
+| `secrets/` | file segreti letti dai blueprint (chiave Apple `apple-signin.p8`, vedi [MFA-GOOGLE-APPLE.md](MFA-GOOGLE-APPLE.md)) |
 | `versione` | versione di Authentik (`AUTHENTIK_TAG`) con cui è stato fatto il backup |
 
 Configurazione (blueprint, template, immagini, script) non serve: è in git.

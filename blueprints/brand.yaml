@@ -66,6 +66,17 @@ entries:
         fieldset[name="stages"] .authenticator-button .pf-c-form__helper-text {
           display: none;
         }
+        /* Pulsante della passkey nella pagina di login (flow-authn-mfa.yaml): Authentik ci scrive
+           "Usa una chiave di sicurezza", testo fisso che fa pensare alla sola chiavetta USB. */
+        a[href*="/sestante-accesso-passkey/"] {
+          font-size: 0 !important;
+        }
+        /* ::before e non ::after, che PatternFly usa per il bordo del pulsante */
+        a[href*="/sestante-accesso-passkey/"]::before {
+          content: "Accedi con una passkey";
+          font-size: 1rem;
+          line-height: 1.5rem;
+        }
         /* Barra dell'amministrazione (ak-page-navbar) e dell'area utente /if/user */
         aside.brand .logo img,
         .pf-c-page__header-brand-link img.pf-c-brand {

@@ -10,6 +10,7 @@ const OUT = process.argv[2];
 const URL = process.env.SESTANTE_URL || 'http://localhost:9100';
 const MAILPIT = process.env.MAILPIT_URL || 'http://127.0.0.1:9125';
 const EMAIL = 'mario.rossi@example.org';
+const SEGRETO = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 const PASSWORD = 'NuovaPassword-2026!';
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -83,6 +84,11 @@ await p.goto(link);
 await attendiStage();
 await scatta('06-conferma');
 await p.click('button[type=submit]');
+await attendiStage();
+// Secondo fattore prima della nuova password, con il segreto TOTP di prepara_utente.py
+await scatta('06b-codice-recupero-password');
+await p.locator('input[autocomplete=one-time-code]:visible, input[name=code]:visible').first().fill(authenticator.generate(SEGRETO));
+await p.locator('button[type=submit]:visible').first().click();
 await attendiStage();
 await p.locator('#field-password').fill(PASSWORD);
 await p.locator('#field-password_repeat').fill(PASSWORD);

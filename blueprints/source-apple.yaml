@@ -2,7 +2,7 @@ version: 1
 metadata:
   name: Sestante - Accesso con Apple
 
-# Procedura completa (Apple Developer, .env, chiave .p8, verifica): docs/LOGIN-SOCIAL.md.
+# Procedura completa (Apple Developer, .env, chiave .p8, verifica): docs/MFA-GOOGLE-APPLE.md.
 # La sorgente esiste sempre, ma è attiva (pulsante sulla pagina di login) solo con i tre
 # identificativi in .env e la chiave in secrets/apple-signin.p8: senza, resta spenta con
 # valori segnaposto.
@@ -29,8 +29,8 @@ entries:
         - !Env SOCIAL_APPLE_KEY_ID
         - !File /sestante-secrets/apple-signin.p8
       # Entra solo chi ha già un account Sestante con la stessa email; chi usa "Nascondi la
-      # mia email" deve collegare Apple dalle impostazioni utente (docs/LOGIN-SOCIAL.md).
+      # mia email" deve collegare Apple dalle impostazioni utente (docs/MFA-GOOGLE-APPLE.md).
       user_matching_mode: email_link
       enrollment_flow: null
-      # Flow di default: nessun secondo fattore su Sestante, vale quello dell'account Google/Apple
-      authentication_flow: !Find [authentik_flows.flow, [slug, default-source-authentication]]
+      # Dopo Apple si chiede sempre il secondo fattore di Sestante (flow-accesso-social.yaml)
+      authentication_flow: !Find [authentik_flows.flow, [slug, sestante-accesso-social]]

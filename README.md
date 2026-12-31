@@ -24,7 +24,7 @@ d'ambiente, Blueprints) — non è un'applicazione Django custom.
 - [`docs/BACKUP.md`](docs/BACKUP.md) — backup notturno, copia su NAS, ripristino
 - [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) — cosa può fare la segreteria regionale (gruppo `gestione-utenti`)
 - [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) — inviti creati dalle piattaforme, account validi per la sola piattaforma che invita
-- [`docs/LOGIN-SOCIAL.md`](docs/LOGIN-SOCIAL.md) — accesso con Google e Apple: configurazione sui portali, attivazione, verifica
+- [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md) — **accesso con Google e Apple e MFA**: attivazione sui portali e sul server, istruzioni per gli utenti
 - [`docs/AIUTO-ACCESSO.md`](docs/AIUTO-ACCESSO.md) — **guida per gli utenti** che non riescono ad accedere (password dimenticata, telefono perso), con screenshot
 
 ## Installazione e aggiornamento

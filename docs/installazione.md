@@ -290,17 +290,16 @@ Provare con un utente di test, senza gruppi e con una password provvisoria.
 1. Al primo accesso deve essere obbligatorio configurare un'app di autenticazione (TOTP)
    oppure una passkey o chiave di sicurezza.
 2. Uscire e rientrare: viene chiesto il secondo fattore. Con la passkey si entra senza
-   password.
+   password, anche dal pulsante "Accedi con una passkey".
 3. Dalle impostazioni (<https://auth.agescicampania.net/if/user/#/settings>) generare i codici
    di recupero e usarne uno per entrare.
-4. Provare "Password dimenticata?": arriva l'email e il link fa scegliere una nuova password.
-   Con quel link **si entra senza secondo fattore**: chi controlla la casella email controlla
-   l'account.
+4. Provare "Password dimenticata?": arriva l'email e il link chiede **prima il secondo fattore**,
+   poi la nuova password. Chi controlla solo la casella email non entra e non cambia la password.
 5. Eliminare l'utente di test.
 
 ### 7. Altre funzioni
 
-- Accesso con Google e Apple: [LOGIN-SOCIAL.md](LOGIN-SOCIAL.md). I pulsanti restano nascosti
+- Accesso con Google e Apple, con la MFA di Sestante: [MFA-GOOGLE-APPLE.md](MFA-GOOGLE-APPLE.md). I pulsanti restano nascosti
   finché mancano le credenziali.
 - Inviti creati dalle piattaforme: [INVITI-PIATTAFORME.md](INVITI-PIATTAFORME.md).
 - Collegamento di una piattaforma: [INTEGRAZIONE-SSO.md](INTEGRAZIONE-SSO.md). I provider di

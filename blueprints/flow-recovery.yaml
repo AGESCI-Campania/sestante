@@ -102,6 +102,19 @@ entries:
       re_evaluate_policies: false
       invalid_response_action: retry
 
+  # Secondo fattore (stesso stage del login, flow-authn-mfa.yaml): il link via email sostituisce la
+  # password, non il secondo fattore (D-19). Prima della nuova password, così chi legge solo la
+  # posta non può nemmeno cambiarla. Chi non ha ancora un secondo fattore lo configura qui.
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
+      order: 25
+    attrs:
+      stage: !Find [authentik_stages_authenticator_validate.authenticatorvalidatestage, [name, default-authentication-mfa-validation]]
+      evaluate_on_plan: true
+      re_evaluate_policies: false
+      invalid_response_action: retry
+
   - model: authentik_flows.flowstagebinding
     identifiers:
       target: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
