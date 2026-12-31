@@ -4,7 +4,7 @@ metadata:
 
 # Scope `avatar`: l'immagine del profilo caricata dall'utente (blueprints/flow-avatar.yaml) nel
 # claim `picture`, come data-URI. La mappatura `profile` di serie mette in `picture` solo gli
-# avatar che sono URL (es. Gravatar) ed esclude i data-URI, quindi le due non si sovrappongono.
+# avatar che sono URL (oggi nessuno) ed esclude i data-URI, quindi le due non si sovrappongono.
 # Contratto verso le piattaforme: docs/INTEGRAZIONE-SSO.md § 5-6.
 #
 # Il claim va solo nella risposta userinfo: con include_claims_in_id_token (attivo di serie) le

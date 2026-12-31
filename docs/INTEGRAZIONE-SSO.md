@@ -189,7 +189,7 @@ piattaforma chiede anche lo scope `avatar`, e il Provider deve avere la mappatur
 | Claim `picture` nella risposta `userinfo` | Significato |
 |---|---|
 | `data:image/<tipo>;base64,…` (JPG, PNG, WebP o GIF, al massimo 512 KB decodificati) | immagine caricata su Sestante |
-| URL `https://…` (oggi Gravatar) | nessuna immagine caricata, ma esiste un Gravatar per la sua email (arriva dallo scope `profile`) |
+| URL `https://…` | oggi non arriva più: era Gravatar, tolto da Sestante (D-20). Va comunque gestito (§ 6, punto 7) |
 | assente, o un percorso relativo (`/static/…`, l'emblema predefinito di Sestante) | nessuna immagine: usare l'avatar predefinito della piattaforma |
 
 - Il data-URI c'è **solo** nella risposta `userinfo`, mai nell'`id_token` (sarebbe troppo grande).

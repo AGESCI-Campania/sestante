@@ -182,6 +182,8 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-17 | 2026-12-30 | Il nome degli archivi di backup segue il contratto del frontend; la versione di Authentik sta nel file `versione` dentro l'archivio | [`docs/BACKUP.md`](docs/BACKUP.md) |
 | D-18 | 2026-12-31 | Dopo Google e Apple Sestante chiede sempre il proprio secondo fattore, a tutti: Google non garantisce di averne usato uno e i ruoli che vedono dati di minorenni li conoscono solo le piattaforme (§ 8 delle linee guida). La passkey vale da sola per entrambi i passaggi | [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md) |
 | D-19 | 2026-12-31 | Il recupero della password via email chiede il secondo fattore prima della nuova password. Chi li ha persi tutti si rivolge a un amministratore | [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
+| D-20 | 2026-12-31 | Niente Gravatar: senza un'immagine caricata si mostra l'emblema AGESCI Campania. Nessun dato degli utenti va a servizi esterni per le immagini | `AVATAR_MODI` in `scripts/_sestante.sh` |
+| D-21 | 2026-12-31 | Per Sestante il titolare dei dati è AGESCI nazionale; AGESCI Campania li tratta su sua delega. Contatto: segreg@campania.agesci.it | [`resources/privacy.html`](resources/privacy.html) |
 
 ---
 

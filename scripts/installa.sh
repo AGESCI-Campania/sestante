@@ -52,6 +52,7 @@ attendi_salute 600 postgresql server worker
 
 applica_blueprint
 imposta_avatar
+imposta_link_legali
 scripts/permessi_gestione_utenti.sh
 
 # --- Avvio automatico al boot (dopo il reverse proxy) ---

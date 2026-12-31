@@ -44,12 +44,13 @@ applica_blueprint() {
 }
 
 # Impostazione Avatars di Authentik (Admin → System → Settings), che non si può esprimere come
-# blueprint: prima l'immagine caricata dall'utente (blueprints/flow-avatar.yaml), poi Gravatar,
-# poi l'emblema AGESCI Campania: `none` restituisce /static/dist/assets/images/user_default.png,
+# blueprint: prima l'immagine caricata dall'utente (blueprints/flow-avatar.yaml), poi
+# l'emblema AGESCI Campania. Niente Gravatar: manderebbe dati degli utenti a un servizio esterno (D-20).
+# `none` restituisce /static/dist/assets/images/user_default.png,
 # sostituito da resources/avatar.png (docker-compose.override.yml). Non un URL esplicito: Authentik
 # verificherebbe ogni URL con una richiesta HTTP dal container verso il proprio dominio pubblico.
 # Riallineata a ogni installazione/aggiornamento.
-AVATAR_MODI="attributes.avatar,gravatar,none"
+AVATAR_MODI="attributes.avatar,none"
 
 imposta_avatar() {
 	local esito
@@ -62,6 +63,27 @@ print('Avatars:', Tenant.objects.get(schema_name='public').avatars)
 		info "Impostazione Avatars: $AVATAR_MODI"
 	else
 		avviso "Impostazione Avatars non applicata: impostarla a mano in Admin → System → Settings ($AVATAR_MODI)."
+	fi
+}
+
+# Link in fondo alle pagine di accesso (impostazione "Footer links", anch'essa non esprimibile come
+# blueprint): informativa e termini in resources/, pubblicati da Authentik. Gli stessi indirizzi sono
+# dichiarati a Google (docs/MFA-GOOGLE-APPLE.md): non spostare i file.
+imposta_link_legali() {
+	local esito
+	esito="$(docker compose exec -T worker ak shell -c "
+from authentik.tenants.models import Tenant
+base = '/static/dist/assets/agesci/'
+Tenant.objects.filter(schema_name='public').update(footer_links=[
+    {'name': 'Privacy', 'href': base + 'privacy.html'},
+    {'name': 'Termini di servizio', 'href': base + 'termini.html'},
+])
+print('Link legali:', len(Tenant.objects.get(schema_name='public').footer_links))
+" 2>/dev/null || true)"
+	if grep -qx "Link legali: 2" <<<"$esito"; then
+		info "Link a privacy e termini nella pagina di accesso."
+	else
+		avviso "Link a privacy e termini non applicati: impostarli in Admin → System → Settings (Footer links)."
 	fi
 }
 

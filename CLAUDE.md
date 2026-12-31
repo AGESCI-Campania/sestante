@@ -102,6 +102,10 @@ Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
   `scripts/_sestante.sh` (`AVATAR_MODI`) a ogni installazione/aggiornamento.
   Verso le piattaforme: scope OIDC `avatar` (`blueprints/scope-avatar.yaml`, claim `picture` come
   data-URI solo in `userinfo`), regole in `docs/INTEGRAZIONE-SSO.md` § 5.1 e § 6 punto 7.
+- Privacy e termini: `resources/privacy.html` e `resources/termini.html`, pubblici su
+  `/static/dist/assets/agesci/` e dichiarati a Google (non spostarli). Vanno aggiornati, con la
+  data, se cambiano dati trattati, fornitori o conservazione. I link nella pagina di accesso li
+  imposta `imposta_link_legali` in `scripts/_sestante.sh`.
 - Inviti dalle piattaforme: `blueprints/inviti-piattaforme.yaml` (flow `sestante-iscrizione-invito`,
   policy `sestante-accesso-piattaforme` legata a ogni applicazione nel suo `provider-<slug>.yaml`;
   lì anche, per chi invita, ruolo `inviti-<slug>` (uno per piattaforma: i permessi sugli inviti

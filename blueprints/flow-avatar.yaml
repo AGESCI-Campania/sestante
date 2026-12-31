@@ -5,7 +5,7 @@ metadata:
 # L'utente carica la propria immagine del profilo (avatar) da "Aggiorna i tuoi dati" in /if/user.
 # Il file viene salvato come data-URI nell'attributo `avatar` dell'utente (campo prompt di tipo
 # file, vedi docs Authentik "System settings → Avatars"); Authentik lo mostra perché l'impostazione
-# Avatars è `attributes.avatar,gravatar,initials` (AVATAR_MODI in scripts/_sestante.sh: le
+# Avatars è `attributes.avatar,none` (AVATAR_MODI in scripts/_sestante.sh: le
 # impostazioni di sistema non sono gestibili da blueprint).
 #
 # Flow separati invece di un campo file nel modulo "Aggiorna i tuoi dati": lì il campo sarebbe
@@ -98,7 +98,7 @@ entries:
       stage: !KeyOf stage-avatar-write
       order: 20
 
-  # --- Rimozione (torna a Gravatar o all'emblema AGESCI Campania) ---
+  # --- Rimozione (torna all'emblema AGESCI Campania) ---
   - model: authentik_flows.flow
     id: flow-avatar-rimuovi
     identifiers:
@@ -121,8 +121,8 @@ entries:
       required: false
       order: 0
       initial_value: >-
-        L'immagine del profilo verrà rimossa: al suo posto sarà mostrata quella di Gravatar
-        associata alla tua email o, in mancanza, l'emblema AGESCI Campania.
+        L'immagine del profilo verrà rimossa: al suo posto sarà mostrato l'emblema
+        AGESCI Campania.
       initial_value_expression: false
       placeholder: ""
       placeholder_expression: false

@@ -301,6 +301,9 @@ Provare con un utente di test, senza gruppi e con una password provvisoria.
 
 - Accesso con Google e Apple, con la MFA di Sestante: [MFA-GOOGLE-APPLE.md](MFA-GOOGLE-APPLE.md). I pulsanti restano nascosti
   finché mancano le credenziali.
+- Informativa sulla privacy e termini di servizio: `resources/privacy.html` e
+  `resources/termini.html`, con i link in fondo alla pagina di accesso. I link li imposta
+  `imposta_link_legali` (`scripts/_sestante.sh`) a ogni installazione e aggiornamento.
 - Inviti creati dalle piattaforme: [INVITI-PIATTAFORME.md](INVITI-PIATTAFORME.md).
 - Collegamento di una piattaforma: [INTEGRAZIONE-SSO.md](INTEGRAZIONE-SSO.md). I provider di
   Plancia e Tana sono già creati dai blueprint. Client ID e secret si prendono quando si

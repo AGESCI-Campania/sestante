@@ -48,7 +48,16 @@ altri. Su [Google Cloud Console](https://console.cloud.google.com):
 
 1. Creare un progetto, per esempio `Sestante`.
 2. **Google Auth Platform → Branding**: nome dell'app «Piattaforme Regionali Scout Campania», email di
-   assistenza, dominio autorizzato `agescicampania.net`, link alla home page e all'informativa privacy.
+   assistenza, dominio autorizzato `agescicampania.net` e questi indirizzi:
+
+   | Campo | Indirizzo |
+   |---|---|
+   | Application home page | `https://auth.agescicampania.net/` |
+   | Application privacy policy link | `https://auth.agescicampania.net/static/dist/assets/agesci/privacy.html` |
+   | Application Terms of Service link | `https://auth.agescicampania.net/static/dist/assets/agesci/termini.html` |
+
+   Le due pagine sono in [`resources/`](../resources): se cambiano i dati trattati o i fornitori,
+   aggiornarle insieme alla data.
 3. **Google Auth Platform → Audience**: tipo **External**, poi **Publish app**, così lo stato diventa
    *In production*. Sestante chiede solo `openid`, `email` e `profile`, che non sono dati sensibili.
 4. **Google Auth Platform → Clients → Create client**: tipo *Web application*, nome `Sestante`. In
