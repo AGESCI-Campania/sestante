@@ -195,7 +195,7 @@ Istruzioni ufficiali: [autenticazione a due fattori](https://support.apple.com/i
      Apple o nel gestore delle password di Google;
    - **App di autenticazione**: inquadri il codice QR con Google Authenticator, Microsoft Authenticator o
      l'app Password di Apple, poi scrivi il codice di 6 cifre.
-4. Appena entrato, apri **Impostazioni → Credenziali → Iscrivi** e genera i **codici di recupero**:
+4. Appena entrato, apri **Il mio account → Credenziali → Iscrivi** e genera i **codici di recupero**:
    stampali o salvali lontano dal telefono. Senza, se perdi il telefono, può farti rientrare solo un
    amministratore.
 
@@ -210,7 +210,7 @@ Guida completa ai problemi di accesso: [AIUTO-ACCESSO.md](AIUTO-ACCESSO.md).
 
 | Problema | Soluzione |
 |---|---|
-| L'email dell'account Google o Apple è diversa da quella dell'account per le piattaforme | Entrare con la password, poi collegare l'account da **Impostazioni → Servizi connessi**. Da lì si può anche scollegare |
+| L'email dell'account Google o Apple è diversa da quella dell'account per le piattaforme | Entrare con la password, poi collegare l'account da **Il mio account → Servizi connessi**. Da lì si può anche scollegare |
 | Con Apple si è scelto «Nascondi la mia email» | L'indirizzo `@privaterelay.appleid.com` non coincide: collegare l'account come sopra |
 | «Source is not configured for enrollment» | Non esiste un account per le piattaforme con quell'email: va creato prima, o si usa l'altra email |
 | Il pulsante non compare | Manca una variabile in `.env` (o il file `.p8`), oppure non è stato eseguito `scripts/aggiorna.sh` |

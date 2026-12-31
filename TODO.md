@@ -8,8 +8,8 @@ fasi in `CLAUDE.md`.
 
 ## 1. Da completare sul server
 
-- [ ] Verificare il backup notturno e attivare la copia cifrata su Google Drive, poi fare la prova di ripristino ([`docs/BACKUP.md`](docs/BACKUP.md))
-- [ ] Fare almeno una prova di ripristino (stessa guida, in fondo)
+- [ ] Estendere la copia cifrata su Drive a Plancia, Tana e frontend (oggi solo Sestante): da decidere
+      con l'utente
 - [ ] Verificare il gruppo `gestione-utenti` con una persona della segreteria
       ([`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md))
 - [ ] Quando Tana esce dalla versione di prova: aggiornare il registro in
@@ -107,157 +107,7 @@ Authentik supporta nativamente gli stessi hash Django — nessuna conversione ne
 
 ---
 
-## 4. Sincronizzazione Automatica Nuovi Utenti Plancia → Sestante
-
-> Da verificare prima di iniziare: serve ancora, ora che gli utenti entrano in Plancia via SSO?
-> Le opzioni qui sotto sono state scritte per la versione precedente di Plancia.
-
-**Obiettivo**: Quando un admin crea un utente direttamente in Plancia (non via SSO),
-farlo comparire automaticamente anche su Sestante senza intervento manuale.
-
-### Prerequisito comune (entrambe le opzioni)
-
-- [ ] Creare `blueprints/service-account-plancia.yaml` — Service Account Authentik per
-  Plancia con token API statico:
-
-  ```yaml
-  version: 1
-  metadata:
-    name: Service Account — Plancia
-  entries:
-    - model: authentik_core.user
-      state: present
-      identifiers:
-        username: sa-plancia
-      attrs:
-        name: "Service Account Plancia"
-        type: service_account
-    - model: authentik_core.token
-      state: present
-      identifiers:
-        identifier: sa-plancia-api-token
-      attrs:
-        user: !KeyOf sa-plancia
-        intent: api
-        description: "Token API per sincronizzazione utenti Plancia→Sestante"
-  ```
-
-  Dopo l'applicazione, recuperare il token generato da **Directory → Tokens** e
-  salvarlo come `SESTANTE_SERVICE_TOKEN` nelle variabili d'ambiente di Plancia.
-
----
-
-### Opzione A — Signal Django in Plancia (real-time, consigliata)
-
-Richiede una modifica al codice di Plancia. Passare al team Plancia le seguenti
-istruzioni da implementare:
-
-**File da creare in Plancia**: `accounts/sestante_sync.py`
-
-```python
-"""Sincronizzazione real-time utenti Plancia → Sestante (Authentik)."""
-import logging
-import requests
-from django.conf import settings
-from django.contrib.auth import get_user_model
-from django.db.models.signals import post_save
-from django.dispatch import receiver
-
-logger = logging.getLogger(__name__)
-User = get_user_model()
-
-SESTANTE_API = getattr(settings, "SESTANTE_API_URL", "https://auth.agescicampania.net")
-SESTANTE_TOKEN = getattr(settings, "SESTANTE_SERVICE_TOKEN", "")
-
-
-@receiver(post_save, sender=User)
-def sync_new_user_to_sestante(sender, instance, created, **kwargs):
-    if not created or not SESTANTE_TOKEN:
-        return
-    try:
-        resp = requests.post(
-            f"{SESTANTE_API}/api/v3/core/users/",
-            headers={"Authorization": f"Bearer {SESTANTE_TOKEN}"},
-            json={
-                "username": instance.username,
-                "email": instance.email,
-                "name": instance.get_full_name() or instance.username,
-                "type": "internal",
-                "is_active": instance.is_active,
-            },
-            timeout=5,
-        )
-        if resp.status_code == 201:
-            logger.info("Utente %s creato su Sestante.", instance.username)
-        elif resp.status_code == 400 and "username" in resp.text:
-            logger.debug("Utente %s già esistente su Sestante.", instance.username)
-        else:
-            logger.warning("Sestante sync: HTTP %s per %s", resp.status_code, instance.username)
-    except requests.RequestException as exc:
-        logger.error("Impossibile sincronizzare %s su Sestante: %s", instance.username, exc)
-```
-
-**Da fare in Plancia**:
-- Importare `sestante_sync` in `AppConfig.ready()` dell'app `accounts`
-- Aggiungere a `.env.prod`:
-  ```
-  SESTANTE_API_URL=https://auth.agescicampania.net
-  SESTANTE_SERVICE_TOKEN=<token dal blueprint sa-plancia>
-  ```
-
----
-
-### Opzione B — Script di sync batch (nessuna modifica a Plancia)
-
-- [ ] Creare `scripts/sync_plancia_to_sestante.py` — confronta utenti Plancia vs Authentik
-  e crea quelli mancanti tramite API; eseguire via cron o GitHub Actions giornalmente
-
-```python
-#!/usr/bin/env python3
-"""Sync batch: crea su Sestante gli utenti Plancia che non esistono ancora."""
-import os, csv, subprocess, json, requests
-
-SESTANTE = os.environ["SESTANTE_API_URL"]
-TOKEN = os.environ["SESTANTE_SERVICE_TOKEN"]
-PLANCIA_DB_URL = os.environ["PLANCIA_DATABASE_URL"]
-
-headers = {"Authorization": f"Bearer {TOKEN}"}
-
-# Recupera utenti esistenti su Sestante
-existing = {u["username"] for u in requests.get(
-    f"{SESTANTE}/api/v3/core/users/?page_size=10000", headers=headers
-).json()["results"]}
-
-# Legge utenti da Plancia (richiede accesso DB)
-# Adattare in base all'ambiente di deploy (psql, pg_dump, etc.)
-result = subprocess.run(
-    ["psql", PLANCIA_DB_URL, "-c",
-     "COPY (SELECT username,email,first_name,last_name FROM auth_user WHERE is_active) TO STDOUT CSV HEADER"],
-    capture_output=True, text=True, check=True
-)
-for row in csv.DictReader(result.stdout.splitlines()):
-    if row["username"] in existing:
-        continue
-    resp = requests.post(f"{SESTANTE}/api/v3/core/users/", headers=headers, json={
-        "username": row["username"],
-        "email": row["email"],
-        "name": f"{row['first_name']} {row['last_name']}".strip() or row["username"],
-        "type": "internal",
-    })
-    print(f"{'OK' if resp.status_code == 201 else 'ERR'} {row['username']}")
-```
-
----
-
-### Opzione C — SCIM (futuro, quando Plancia sarà aggiornata)
-
-Authentik espone un SCIM Provider che può ricevere eventi di provisioning standard.
-Quando Plancia sarà pronta, configurare il SCIM endpoint e registrarlo in Plancia come
-SCIM client per una sincronizzazione bidirezionale automatica senza codice custom.
-
----
-
-## 5. Login Social (Apple / Google / Microsoft)
+## 4. Login Social (Apple / Google / Microsoft)
 
 **Obiettivo**: Permettere agli utenti di accedere a Sestante con i propri account
 Google, Microsoft o Apple, senza creare una password separata.
@@ -325,25 +175,14 @@ Le redirect URI per tutti i provider seguono il pattern:
 
 ---
 
-## 6. Rendere più gradevole l'elenco delle piattaforme (`/if/user/`)
+## 5. Icona di Tana
 
-Dopo l'accesso si arriva all'«Application Dashboard» di serie di Authentik. Senza fretta, mostrare
-prima all'utente una proposta. Problemi visti il 2026-12-31:
-
-- [ ] Testi in inglese («Application Dashboard», «Search for an application by name…»)
-- [ ] Nomi delle piattaforme tagliati nei riquadri; nessuna descrizione (`meta_description` è vuota)
-- [ ] Colori di serie (blu, sfondo grigio in diagonale) invece di quelli della home e dell'accesso
-- [ ] Ricerca, notifiche e menu dei riquadri: valutare se servono, con così poche piattaforme
-- [ ] Icona di Tana con una riga verticale a sinistra: controllare il file, che sta nel repo di Tana
-
-Strade da valutare: impostazioni e CSS del brand (`blueprints/brand.yaml`), da ricontrollare a ogni
-versione di Authentik, oppure una pagina propria nello stile di `resources/home.html`.
-
-Proposta pronta il 2026-12-31 (pagina propria, da approvare).
+- [ ] Nell'elenco di Authentik l'icona di Tana aveva una riga verticale a sinistra; nella pagina nuova
+  non si vede. Il file sta nel repo di Tana: controllarlo solo se si ripresenta.
 
 ---
 
-## 7. Passare ad Authentik 2026.11
+## 6. Passare ad Authentik 2026.11
 
 Aspettare qualche versione correttiva, poi provarla in locale. Da adattare prima:
 

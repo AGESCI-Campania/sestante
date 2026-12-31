@@ -86,8 +86,11 @@ Dati che servono (chiederli all'utente se non ovvi):
 - **slug** e nome visualizzato della piattaforma;
 - **redirect URI** esatte (match `strict`), una per ogni dominio di produzione — ricavarle
   dalla libreria effettivamente installata (vedi § 6.1), non a memoria;
-- **launch URL**: pagina che avvia il login SSO, usata dal dashboard di Sestante;
-- **icona** per il dashboard di Sestante: la pubblica la piattaforma, non Sestante. Un PNG
+- **launch URL**: pagina che avvia il login SSO, usata dall'elenco delle piattaforme di Sestante
+  (`resources/piattaforme.html`);
+- **descrizione** per lo stesso elenco: una frase, massimo 120 caratteri circa, che dica a chi non
+  conosce la piattaforma a cosa serve e per chi è;
+- **icona** per lo stesso elenco: la pubblica la piattaforma, non Sestante. Un PNG
   quadrato (192×192 va bene) a un URL HTTPS pubblico, senza login e **senza hash nel nome**:
   deve restare uguale tra un rilascio e l'altro (con `ManifestStaticFilesStorage` e WhiteNoise
   va bene il nome originale, che WhiteNoise continua a servire). Di solito è l'icona PWA o l'apple-touch-icon che la piattaforma ha già. Verificare
@@ -143,6 +146,7 @@ entries:
       meta_launch_url: "https://<sottodominio>.agescicampania.net/<percorso-avvio-login>"
       # Icona nel dashboard: pubblicata dalla piattaforma, URL stabile (vedi sopra)
       meta_icon: "https://<sottodominio>.agescicampania.net/<percorso-icona>.png"
+      meta_description: "<A cosa serve e per chi è, in una frase.>"
 
   # Sempre presente: gli utenti invitati da un'altra piattaforma non entrano (§ 10)
   - model: authentik_policies.policybinding
@@ -329,7 +333,7 @@ nella unit systemd): serve solo a runtime, al momento del login.
 - [ ] provider OIDC con id `sestante`, discovery su `https://auth.agescicampania.net/application/o/<slug>/`
 - [ ] client id/secret solo da variabili d'ambiente, chiavi vuote in `.env.template`
 - [ ] callback verificata sulla libreria installata e comunicata all'utente con il blueprint (§ 4)
-- [ ] nome descrittivo e icona per il dashboard (`name`, `meta_icon`, § 4), URL dell'icona stabile e pubblico
+- [ ] nome (`Nome – di cosa si tratta`), descrizione e icona per l'elenco delle piattaforme (`name`, `meta_description`, `meta_icon`, § 4), URL dell'icona stabile e pubblico
 - [ ] collegamento per email degli utenti esistenti, provisioning dei nuovi
 - [ ] sincronizzazione dei soli ruoli globali da `groups`, con revoca; ruoli locali intatti
 - [ ] nessuna MFA ripetuta per le sessioni SSO, MFA invariata per il login locale

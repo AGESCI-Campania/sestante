@@ -42,6 +42,8 @@ entries:
       meta_launch_url: "https://baseaiello.agescicampania.net/accounts/oidc/sestante/login/?next=/gestione/"
       # Icona nel dashboard: pubblicata da Tana (INTEGRAZIONE-SSO.md § 4)
       meta_icon: "https://baseaiello.agescicampania.net/static/tana/img/pwa/icona-192.png"
+      # Testo della scheda nell'elenco delle piattaforme (resources/piattaforme.html)
+      meta_description: "Le prenotazioni della Base Scout «Gianni Sabatino» di Aiello del Sabato, per chi gestisce la base."
 
   # Utenti invitati da un'altra piattaforma: niente accesso (inviti-piattaforme.yaml)
   - model: authentik_policies.policybinding

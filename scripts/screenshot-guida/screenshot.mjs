@@ -94,13 +94,12 @@ await p.locator('#field-password').fill(PASSWORD);
 await p.locator('#field-password_repeat').fill(PASSWORD);
 await scatta('07-nuova-password');
 await p.click('button[type=submit]');
-await p.waitForURL('**/if/user/**');
-await attendiStage();
-// Chiude l'avviso "Email verificato con successo" in basso
-await p.locator('ak-message button[aria-label]').first().click().catch(() => {});
-const ingranaggio = p.locator('a[href$="/if/user/#/settings"]').first();
-await evidenzia(ingranaggio);
-await p.screenshot({ path: `${OUT}/08-dentro.png`, clip: { x: 0, y: 0, width: 1280, height: 300 } });
+// Elenco delle piattaforme (resources/piattaforme.html), mostrato su / dalla regola di Caddy
+await p.waitForURL((u) => u.pathname === '/');
+await p.locator('.scheda').first().waitFor();
+await p.waitForLoadState('networkidle');
+await evidenzia(p.getByRole('link', { name: 'Il mio account' }));
+await p.screenshot({ path: `${OUT}/08-dentro.png`, clip: { x: 0, y: 0, width: 1280, height: 540 } });
 console.log('08-dentro');
 
 // --- 3. Sostituzione del dispositivo ---

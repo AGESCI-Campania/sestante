@@ -55,7 +55,7 @@ data, nello stesso commit. Le più importanti:
 
 | Fase | Contenuto | Stato |
 |---|---|---|
-| 0 | Deploy di Sestante sul server dedicato | fatta: amministratori nominali attivi, vecchio server spento. Da completare: copia dei backup su Google Drive (script pronti, da attivare), prova di ripristino |
+| 0 | Deploy di Sestante sul server dedicato | fatta: amministratori nominali attivi, vecchio server spento. Da completare: nulla: backup cifrato su Google Drive attivo e ripristino del database provato il 2026-12-31 |
 | 1 | Prima integrazione: Plancia | fatta: attiva da Plancia 3.0.0 (registro in `docs/INTEGRAZIONE-SSO.md` § 9) |
 | 2 | Migrazione degli utenti di Plancia e transizione | da verificare con l'utente |
 | 3 | Altre piattaforme: Tana, poi Timone | Tana collegata e con gli inviti in uso, ma ancora in versione di prova; Timone in arrivo, da collegare |
@@ -111,6 +111,10 @@ Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
 - Home pubblica: `resources/home.html`, mostrata su `/` a chi non ha il cookie `authentik_session`
   da una regola in `caddy/sites/sestante.caddy` del repo frontend (D-23). Elenca le piattaforme in
   produzione: va aggiornata quando se ne collega una o ne cambia lo stato. Solo indirizzi assoluti.
+- Elenco delle piattaforme dopo l'accesso: `resources/piattaforme.html` (D-27), mostrato su `/` a chi ha
+  il cookie di sessione dalla stessa configurazione Caddy. Legge `/api/v3/core/applications/`: nome,
+  `meta_description` e `meta_icon` stanno in `provider-<slug>.yaml`; ognuno vede solo le piattaforme a cui
+  è abilitato. L'elenco di Authentik (`/if/user/`) resta raggiungibile dal logo delle impostazioni.
 - Inviti dalle piattaforme: `blueprints/inviti-piattaforme.yaml` (flow `sestante-iscrizione-invito`,
   policy `sestante-accesso-piattaforme` legata a ogni applicazione nel suo `provider-<slug>.yaml`;
   lì anche, per chi invita, ruolo `inviti-<slug>` (uno per piattaforma: i permessi sugli inviti

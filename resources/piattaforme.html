@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Le tue piattaforme - Piattaforme Regionali AGESCI Campania</title>
+  <link rel="icon" href="/static/dist/assets/agesci/favicon.png">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f6f3f8; color: #2a2230; line-height: 1.6; }
+    a:focus-visible { outline: 3px solid #f5b800; outline-offset: 3px; }
+    .testata { background: linear-gradient(rgba(50, 18, 80, .72), rgba(50, 18, 80, .82)), url("/static/dist/assets/agesci/background.jpeg") center / cover; color: #fff; padding: 1.25rem 1.25rem 5.5rem; }
+    .dentro { max-width: 60rem; margin: 0 auto; width: 100%; }
+    .barra { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+    .logo { background: #fff; border-radius: .6rem; padding: .4rem .5rem; line-height: 0; }
+    .logo img { height: 56px; width: auto; }
+    .nome { font-weight: 600; flex: 1 1 12rem; line-height: 1.3; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+    nav a { color: #fff; text-decoration: none; border: 1px solid rgba(255, 255, 255, .6); border-radius: .4rem; padding: .4rem .9rem; }
+    nav a:hover { background: rgba(255, 255, 255, .15); }
+    h1 { font-size: 2.1rem; line-height: 1.2; margin: 2.25rem 0 .25rem; overflow-wrap: anywhere; }
+    .testata p { margin: 0; font-size: 1.1rem; }
+    main { flex: 1; margin: -3.5rem auto 0; max-width: 62.5rem; width: 100%; padding: 0 1.25rem 2.5rem; }
+    .schede { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.25rem; }
+    .schede li { display: flex; }
+    .scheda { width: 100%; position: relative; display: flex; flex-direction: column; background: #fff; border-top: 5px solid #7a1e99; border-radius: .6rem; padding: 1.4rem 1.5rem; box-shadow: 0 .25rem 1rem rgba(0, 0, 0, .12); }
+    .scheda:hover { box-shadow: 0 .5rem 1.5rem rgba(50, 18, 80, .28); }
+    .capo { display: flex; align-items: center; gap: 1rem; }
+    .capo img, .iniziale { width: 64px; height: 64px; border-radius: .9rem; flex: none; }
+    .iniziale { display: grid; place-items: center; background: #7a1e99; color: #fff; font-size: 1.8rem; font-weight: 700; }
+    h2 { color: #622599; font-size: 1.4rem; line-height: 1.25; margin: 0; }
+    .sotto { display: block; color: #5b5264; font-size: 1rem; font-weight: 500; }
+    .scheda p { margin: 1rem 0; flex: 1; }
+    .entra { align-self: flex-start; background: #7a1e99; color: #fff; font-weight: 700; text-decoration: none; border-radius: .4rem; padding: .55rem 1.6rem; }
+    .entra:hover { background: #622599; }
+    /* Tutta la scheda è cliccabile, ma il link resta uno solo */
+    .entra::after { content: ""; position: absolute; inset: 0; }
+    .scheda:has(.entra:focus-visible) { outline: 3px solid #f5b800; outline-offset: 3px; }
+    .scheda .entra:focus-visible { outline: none; }
+    .avviso { background: #fff; border-radius: .6rem; padding: 1.5rem; box-shadow: 0 .25rem 1rem rgba(0, 0, 0, .12); }
+    .avviso:empty { display: none; }
+    main a:not(.entra) { color: #622599; }
+    .aiuto { margin: 2rem 0 0; color: #5b5264; }
+    footer { border-top: 1px solid #ddd3e3; text-align: center; padding: 1.25rem; color: #5b5264; }
+    footer a { color: #622599; }
+    @media (max-width: 40rem) { h1 { font-size: 1.7rem; margin-top: 1.5rem; } }
+  </style>
+</head>
+<body>
+<header class="testata">
+  <div class="dentro">
+    <div class="barra">
+      <span class="logo"><img src="/static/dist/assets/agesci/logo.png" alt=""></span>
+      <span class="nome">Piattaforme Regionali<br>AGESCI Campania</span>
+      <nav aria-label="Account">
+        <a id="amministrazione" href="/if/admin/" hidden>Amministrazione</a>
+        <a href="/if/user/#/settings">Il mio account</a>
+        <a href="/flows/-/default/invalidation/">Esci</a>
+      </nav>
+    </div>
+    <h1 id="saluto">Le tue piattaforme</h1>
+    <p>Scegli dove vuoi andare: non dovrai ripetere l'accesso.</p>
+  </div>
+</header>
+<main>
+  <div id="avviso" class="avviso" role="status">Un momento, carico le tue piattaforme…</div>
+  <ul id="schede" class="schede"></ul>
+  <p class="aiuto">Manca una piattaforma che ti serve? Scrivi a
+    <a href="mailto:segreg@campania.agesci.it">segreg@campania.agesci.it</a>.</p>
+</main>
+<footer>
+  AGESCI Campania · <a href="/static/dist/assets/agesci/privacy.html">Privacy</a> ·
+  <a href="/static/dist/assets/agesci/termini.html">Termini di servizio</a>
+</footer>
+<script>
+  const api = (percorso) => fetch('/api/v3/' + percorso, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+  const crea = (tag, classe, testo) => {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (testo) e.textContent = testo;
+    return e;
+  };
+  const avviso = document.getElementById('avviso');
+
+  function scheda(app) {
+    // "Plancia – Guidoncini Verdi Campania": prima il nome, sotto di cosa si tratta
+    const [nome, ...resto] = app.name.split(' – ');
+    const li = crea('li');
+    const art = crea('article', 'scheda');
+    const capo = crea('div', 'capo');
+    const iniziale = () => { const i = crea('span', 'iniziale', nome[0]); i.setAttribute('aria-hidden', 'true'); return i; };
+    if (app.meta_icon_url) {
+      const img = crea('img');
+      img.alt = '';
+      img.onerror = () => img.replaceWith(iniziale());
+      img.src = app.meta_icon_url;
+      capo.append(img);
+    } else capo.append(iniziale());
+    const h2 = crea('h2', '', nome);
+    if (resto.length) h2.append(crea('span', 'sotto', resto.join(' – ')));
+    capo.append(h2);
+    const link = crea('a', 'entra', 'Entra');
+    link.href = app.launch_url;
+    link.setAttribute('aria-label', 'Entra in ' + nome);
+    art.append(capo, crea('p', '', app.meta_description), link);
+    li.append(art);
+    return li;
+  }
+
+  async function avvia() {
+    const me = await api('core/users/me/');
+    if (me.status === 401 || me.status === 403) {
+      location.replace('/if/flow/default-authentication-flow/?next=' + encodeURIComponent(location.pathname));
+      return;
+    }
+    if (!me.ok) throw new Error('me ' + me.status);
+    const { user } = await me.json();
+    const nome = (user.name || '').trim().split(/\s+/)[0];
+    if (nome && !nome.includes('@')) document.getElementById('saluto').textContent = 'Ciao ' + nome + '!';
+    document.getElementById('amministrazione').hidden =
+      !(user.is_superuser || (user.system_permissions || []).includes('access_admin_interface'));
+
+    // Da Authentik 2026.11 l'elenco filtrato secondo i permessi è @accessible; prima quell'indirizzo risponde 403
+    let r = await api('core/applications/@accessible/?only_with_launch_url=true&page_size=100');
+    if (r.status === 403 || r.status === 404) r = await api('core/applications/?only_with_launch_url=true&page_size=100');
+    if (!r.ok) throw new Error('applicazioni ' + r.status);
+    const app = (await r.json()).results.filter((a) => /^https?:\/\//.test(a.launch_url || '') && !a.meta_hide);
+    document.getElementById('schede').append(...app.map(scheda));
+    avviso.textContent = app.length ? '' : 'Il tuo account è attivo, ma non è ancora abilitato a nessuna piattaforma.';
+  }
+  avvia().catch(() => { avviso.textContent = 'Non riesco a caricare le piattaforme. Ricarica la pagina tra qualche istante.'; });
+</script>
+</body>
+</html>

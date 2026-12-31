@@ -103,9 +103,9 @@ sempre, entri con la nuova password.
 
 Da fare appena sei dentro, con il telefono nuovo in mano e l'app di autenticazione installata.
 
-1. In alto a destra clicca l'**ingranaggio** (Impostazioni).
+1. Nella pagina con le tue piattaforme clicca **Il mio account**, in alto.
 
-   ![Ingranaggio delle impostazioni](img/aiuto-accesso/08-dentro.png)
+   ![Pulsante Il mio account](img/aiuto-accesso/08-dentro.png)
 
 2. Apri **Credenziali**. In *Dispositivi MFA* metti la spunta sul vecchio dispositivo e clicca
    **Elimina**.
@@ -129,7 +129,7 @@ Fatto: dal prossimo accesso il codice arriva dal telefono nuovo.
 
 ## 5. Evitare che succeda di nuovo
 
-Sempre in **Impostazioni → Credenziali**, clicca **Iscrivi** e aggiungi:
+Sempre in **Il mio account → Credenziali**, clicca **Iscrivi** e aggiungi:
 
 - **Codici di recupero da stampare o salvare.** Compaiono sei codici: stampali o salvali in un
   posto sicuro, non sul telefono (sono la riserva se perdi proprio il telefono). Poi clicca

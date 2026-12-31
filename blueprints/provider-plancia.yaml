@@ -42,6 +42,8 @@ entries:
       meta_launch_url: "https://plancia.agescicampania.net/accesso/sso"
       # Icona nel dashboard: pubblicata da Plancia (INTEGRAZIONE-SSO.md § 4)
       meta_icon: "https://plancia.agescicampania.net/icone/icona-192.png"
+      # Testo della scheda nell'elenco delle piattaforme (resources/piattaforme.html)
+      meta_description: "Il Diario di Bordo dei Guidoncini Verdi: le squadriglie lo compilano, i capi lo completano, gli Incaricati lo valutano."
 
   # Utenti invitati da un'altra piattaforma: niente accesso (inviti-piattaforme.yaml)
   - model: authentik_policies.policybinding

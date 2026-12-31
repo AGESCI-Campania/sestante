@@ -24,6 +24,10 @@ In una cartella fuori dal repo:
       - 127.0.0.1:9125:8025
   ```
 
+Su `/` deve rispondere un Caddy con le due regole di `caddy/sites/sestante.caddy` del repo frontend (home
+e elenco delle piattaforme), altrimenti lo script si ferma dopo il recupero della password: in tal caso
+Caddy ascolta su 9100 e Authentik su un'altra porta.
+
 Poi `docker compose -p sestante-prova up -d` e, quando risponde
 `http://127.0.0.1:9100/-/health/ready/`, applicare i blueprint con l'elenco `BLUEPRINTS` di
 `scripts/_sestante.sh`:
