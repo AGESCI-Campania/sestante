@@ -18,6 +18,10 @@ metadata:
 # - sestante-accesso-piattaforme, legata a ogni applicazione, fa entrare quegli utenti solo nelle
 #   piattaforme elencate. Allargare l'accesso = gestione-utenti toglie l'attributo.
 #
+# Inviti degli amministratori (D-24): lo stesso flusso accetta anche quelli creati in UI da un
+# amministratore di Sestante. L'account nasce senza gruppi né ruoli e senza limiti di piattaforma;
+# il ruolo si assegna dopo, a mano. Un link inoltrato o rubato non dà mai privilegi.
+#
 # Ruolo assegnato direttamente all'account di servizio, non tramite gruppo: per il limite di
 # Authentik descritto in docs/GESTIONE-UTENTI.md gestione-utenti può mettere un utente in un
 # gruppo qualunque, ma non assegnare ruoli.
@@ -47,7 +51,8 @@ entries:
       continue_flow_without_invitation: false
 
   # Vero = invito da rifiutare (lo stage di rifiuto resta nel flusso, con il messaggio in
-  # deny_message). Se va bene scrive la piattaforma consentita nei dati del nuovo utente.
+  # deny_message). Se va bene, e l'invito è di una piattaforma, scrive la piattaforma consentita
+  # nei dati del nuovo utente.
   - model: authentik_policies_expression.expressionpolicy
     id: policy-controllo-invito
     identifiers:
@@ -63,8 +68,7 @@ entries:
         AMMESSE = {"email", "username", "name", "attributes.invito"}
         DURATA_MASSIMA = timedelta(days=31)
         NON_VALIDO = (
-            "Invito non valido o scaduto. Chiedi un nuovo invito alla piattaforma che ti ha "
-            "mandato il link."
+            "Invito non valido o scaduto. Chiedi un nuovo invito a chi ti ha mandato il link."
         )
         ESISTENTE = (
             "Hai già un account Sestante con questa email: entra nella piattaforma con "
@@ -91,18 +95,22 @@ entries:
         dati = invito.fixed_data or {}
         if not isinstance(dati, dict) or set(dati) - AMMESSE:
             return rifiuta(NON_VALIDO)
+        autore = invito.created_by
+        if not autore or not autore.is_active:
+            return rifiuta(NON_VALIDO)
+        da_amministratore = autore.type == UserTypes.INTERNAL and autore.is_superuser
+
         email = str(dati.get("email") or "").strip()
         username = str(dati.get("username") or "").strip()
+        if da_amministratore and not username:
+            username = email
         if not email or not username:
             return rifiuta(NON_VALIDO)
 
         # Piattaforma dall'account di servizio che ha creato l'invito, mai dall'invito
-        autore = invito.created_by
-        piattaforma = (autore.attributes or {}).get("piattaforma") if autore else None
-        if (
-            not autore
-            or not autore.is_active
-            or autore.type != UserTypes.SERVICE_ACCOUNT
+        piattaforma = (autore.attributes or {}).get("piattaforma")
+        if not da_amministratore and (
+            autore.type != UserTypes.SERVICE_ACCOUNT
             or not isinstance(piattaforma, str)
             or not piattaforma
             or not autore.roles.filter(name="inviti-" + piattaforma).exists()
@@ -116,14 +124,18 @@ entries:
         ):
             return rifiuta(ESISTENTE)
 
-        piano.context.setdefault("prompt_data", {})["attributes.piattaforme_consentite"] = [piattaforma]
+        nuovo = piano.context.setdefault("prompt_data", {})
+        if da_amministratore:
+            nuovo["username"] = username
+        else:
+            nuovo["attributes.piattaforme_consentite"] = [piattaforma]
         return False
 
   - model: authentik_stages_deny.denystage
     identifiers:
       name: sestante-invito-rifiutato
     attrs:
-      deny_message: Invito non valido o scaduto. Chiedi un nuovo invito alla piattaforma che ti ha mandato il link.
+      deny_message: Invito non valido o scaduto. Chiedi un nuovo invito a chi ti ha mandato il link.
 
   # Email e username arrivano dall'invito: l'email si mostra soltanto, il nome si può correggere
   - model: authentik_stages_prompt.prompt

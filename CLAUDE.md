@@ -114,7 +114,8 @@ Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
   lì anche, per chi invita, ruolo `inviti-<slug>` (uno per piattaforma: i permessi sugli inviti
   creati vanno al ruolo), account `svc-<slug>` e token). Gli invitati
   entrano solo nella piattaforma che li ha invitati (`attributes.piattaforme_consentite`). Inviti
-  non monouso, con scadenza; l'email la manda la piattaforma. Regole in `docs/INVITI-PIATTAFORME.md`,
+  non monouso, con scadenza; l'email la manda la piattaforma. Stesso flow per gli inviti creati in
+  UI dagli amministratori (D-24): account senza ruoli, da assegnare dopo. Regole in `docs/INVITI-PIATTAFORME.md`,
   contratto in `docs/INTEGRAZIONE-SSO.md` § 10.
 - Guida per gli utenti che non riescono ad accedere: `docs/AIUTO-ACCESSO.md`. Le immagini in
   `docs/img/aiuto-accesso/` sono generate da un'istanza di prova locale con

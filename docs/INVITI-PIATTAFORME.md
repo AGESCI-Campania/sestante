@@ -25,7 +25,8 @@ piattaforme: [INTEGRAZIONE-SSO.md § 10](INTEGRAZIONE-SSO.md#10-inviti-dalla-pia
      e avere una scadenza entro 31 giorni;
   2. lo rifiuta se in `fixed_data` c'è una chiave diversa da `email`, `username`, `name` e
      `attributes.invito`, o se non l'ha creato un account di servizio attivo con
-     `attributes.piattaforma` e il ruolo `inviti-<piattaforma>` corrispondente;
+     `attributes.piattaforma` e il ruolo `inviti-<piattaforma>` corrispondente (oppure un
+     amministratore di Sestante, vedi [sotto](#invitare-una-persona-come-amministratore));
   3. se esiste già un account con quell'email o quello username (maiuscole e minuscole sono
      indifferenti), mostra «Hai già un account Sestante…» e si ferma. Così non nascono doppioni;
   4. chiede nome, password e ripetizione della password, con le regole di Authentik per il
@@ -60,6 +61,34 @@ piattaforme: [INTEGRAZIONE-SSO.md § 10](INTEGRAZIONE-SSO.md#10-inviti-dalla-pia
 - Gli invitati si trovano in Directory → Users, path `utenti/invitati`.
 
 ## Operazioni
+
+### Invitare una persona come amministratore
+
+Per far creare l'account a una persona nuova, per esempio un futuro amministratore (D-24). Lo può
+fare solo un amministratore di Sestante. L'account che nasce entra in tutte le piattaforme, ma
+**senza ruoli**: quelli si assegnano dopo, così un link inoltrato o rubato non dà privilegi.
+
+1. <https://auth.agescicampania.net/if/admin/#/flow/stages/invitations> → **New Invitation**:
+   - nome: solo lettere, numeri, `-` e `_`, per esempio `mario-rossi`;
+   - scadenza: obbligatoria, al massimo 31 giorni (consigliati 7);
+   - flusso: **`sestante-iscrizione-invito`**;
+   - monouso: spento (la persona può riaprire il link; creato l'account, non funziona più);
+   - attributi (dati fissi):
+
+     ```yaml
+     email: mario.rossi@example.org
+     name: Mario Rossi
+     ```
+
+     Solo queste chiavi, più `username` se deve essere diverso dall'email. Con altre l'invito è
+     rifiutato.
+2. Aprire la riga dell'invito, copiare il link e mandarlo **solo a quella persona**. L'invio
+   dell'email da Authentik funziona ma il testo è in inglese.
+3. La persona apre il link da una finestra in cui non è già entrata in Sestante, sceglie la password e
+   configura il secondo fattore.
+4. **Solo dopo**, verificato che l'account sia della persona giusta, assegnare il gruppo:
+   `admin-multipiattaforma` per amministrare le piattaforme, `authentik Admins` per amministrare
+   Sestante stesso (poche persone, D-08).
 
 ### Allargare l'accesso di un invitato
 
@@ -105,8 +134,8 @@ subito tutti gli inviti di una piattaforma, anche quelli non ancora usati, basta
 
 - `sestante-invito` deve restare l'**unico** invitation stage di Sestante. Un invito senza
   flusso varrebbe anche in un altro flusso con un invitation stage, saltando i controlli.
-- Non creare inviti a mano per `sestante-iscrizione-invito`: senza un account di servizio di
-  piattaforma come autore vengono rifiutati. Per creare un account a mano si usa Directory →
-  Users, come sempre.
+- Gli inviti creati a mano valgono solo se l'autore è un amministratore di Sestante attivo e il
+  flusso è `sestante-iscrizione-invito`. `default-source-enrollment` serve solo per gli accessi da
+  Google e Apple: come invito risponde «Il flusso non si applica all'utente corrente».
 - Non assegnare i ruoli `inviti-<slug>` a persone o gruppi: vanno solo al rispettivo account
   `svc-<slug>`. Un ruolo, un account.

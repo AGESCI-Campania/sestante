@@ -24,8 +24,8 @@ senza intervento dell'amministratore.
 
 ### Decisione preliminare
 
-Gli inviti creati dalle piattaforme ci sono già (D-15, `docs/INVITI-PIATTAFORME.md`): qui si tratta
-solo della registrazione senza invito, o su invito degli amministratori.
+Gli inviti creati dalle piattaforme (D-15) e dagli amministratori (D-24) ci sono già
+(`docs/INVITI-PIATTAFORME.md`): qui si tratta solo della registrazione senza invito.
 
 Prima di implementare, scegliere la modalità:
 

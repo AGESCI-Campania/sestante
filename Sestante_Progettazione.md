@@ -168,6 +168,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-21 | 2026-12-31 | Per Sestante il titolare dei dati è AGESCI nazionale; AGESCI Campania li tratta su sua delega. Contatto: segreg@campania.agesci.it | [`resources/privacy.html`](resources/privacy.html) |
 | D-22 | 2026-12-31 | Catello e Bussola non esistono più: tolti dalle piattaforme da collegare. Il modulo di consultazione dei ruoli, previsto in Bussola, sarà un modulo di Timone; per ora non è in sviluppo | § 6, § 9 |
 | D-23 | 2026-12-31 | Home pubblica su `/` solo per chi non ha il cookie di sessione di Sestante; per gli altri `/` resta di Authentik (login o elenco delle piattaforme) | [`resources/home.html`](resources/home.html), regola nel Caddy del frontend |
+| D-24 | 2026-12-31 | Anche gli amministratori di Sestante possono invitare una persona nuova. L'account nasce senza ruoli, che si assegnano a mano dopo l'iscrizione | [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) |
 
 ---
 
