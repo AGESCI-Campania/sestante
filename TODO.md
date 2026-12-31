@@ -338,3 +338,18 @@ prima all'utente una proposta. Problemi visti il 2026-12-31:
 
 Strade da valutare: impostazioni e CSS del brand (`blueprints/brand.yaml`), da ricontrollare a ogni
 versione di Authentik, oppure una pagina propria nello stile di `resources/home.html`.
+
+Proposta pronta il 2026-12-31 (pagina propria, da approvare).
+
+---
+
+## 7. Passare ad Authentik 2026.11
+
+Aspettare qualche versione correttiva, poi provarla in locale. Da adattare prima:
+
+- [ ] `scripts/_sestante.sh`: `imposta_avatar` e `imposta_link_legali` usano il modello `Tenant`, toccato
+  dalla rimozione della multi-tenancy: verificare dove sono ora le impostazioni
+- [ ] `blueprints/scope-avatar.yaml`: le mappature devono restituire un dizionario o `None`
+- [ ] Link con `/#/` in avvisi e documenti: vengono reindirizzati, ma vanno aggiornati
+- [ ] `scripts/screenshot-guida/prepara_utente.py`: `set_password` non esiste più sull'utente
+- [ ] Ricontrollare CSS del brand, traduzioni e flow (accesso, recupero, inviti, Google/Apple)
