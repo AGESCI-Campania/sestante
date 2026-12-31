@@ -70,7 +70,9 @@ altri. Su [Google Cloud Console](https://console.cloud.google.com):
 5. Copiare subito **Client ID** e **Client secret**: il secret si vede una volta sola. Se si perde, se
    ne crea un altro dallo stesso client.
 
-Sul server, in `/opt/sestante/.env`, togliere il `#` e compilare (niente commenti sulla stessa riga):
+Sul server, in `/opt/sestante/.env`, compilare queste righe togliendo il `#`. Se non ci sono (`.env`
+creato prima che esistessero: `aggiorna.sh` non le aggiunge), scriverle in fondo al file. Niente
+commenti sulla stessa riga:
 
 ```
 SOCIAL_GOOGLE_CLIENT_ID=...apps.googleusercontent.com
@@ -117,7 +119,7 @@ cp /percorso/AuthKey_XXXXXXXXXX.p8 secrets/apple-signin.p8   # file intero, righ
 chmod 600 secrets/apple-signin.p8
 ```
 
-e in `.env` togliere il `#` e compilare:
+e in `.env` compilare queste righe, come per Google (se mancano, scriverle in fondo al file):
 
 ```
 SOCIAL_APPLE_SERVICES_ID=net.agescicampania.sestante.web

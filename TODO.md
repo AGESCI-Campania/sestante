@@ -324,3 +324,19 @@ Le redirect URI per tutti i provider seguono il pattern:
   > Seguire lo schema di `source-google.yaml` (sorgente spenta senza credenziali, `email_link`,
   > nessun enrollment) e aggiungere la sorgente a
   > `sources` dello stage di identificazione in `flow-authn-mfa.yaml`.
+
+---
+
+## 6. Rendere più gradevole l'elenco delle piattaforme (`/if/user/`)
+
+Dopo l'accesso si arriva all'«Application Dashboard» di serie di Authentik. Senza fretta, mostrare
+prima all'utente una proposta. Problemi visti il 2026-12-31:
+
+- [ ] Testi in inglese («Application Dashboard», «Search for an application by name…»)
+- [ ] Nomi delle piattaforme tagliati nei riquadri; nessuna descrizione (`meta_description` è vuota)
+- [ ] Colori di serie (blu, sfondo grigio in diagonale) invece di quelli della home e dell'accesso
+- [ ] Ricerca, notifiche e menu dei riquadri: valutare se servono, con così poche piattaforme
+- [ ] Icona di Tana con una riga verticale a sinistra: controllare il file, che sta nel repo di Tana
+
+Strade da valutare: impostazioni e CSS del brand (`blueprints/brand.yaml`), da ricontrollare a ogni
+versione di Authentik, oppure una pagina propria nello stile di `resources/home.html`.
