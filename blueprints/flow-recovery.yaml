@@ -32,7 +32,8 @@ entries:
       # logo di authentik fisso e testi generici
       template: recupero-password.html
       subject: "Recupero password — Piattaforme Regionali AGESCI Campania"
-      activate_user_on_success: true
+      # Mai true: aprire il link riattiverebbe chi è stato disattivato, prima del secondo fattore (D-28)
+      activate_user_on_success: false
       token_expiry: "minutes=30"
 
   - model: authentik_stages_prompt.prompt
@@ -82,6 +83,32 @@ entries:
     identifiers:
       name: default-authentication-login
 
+  # Chi è disattivato non recupera la password e resta disattivato (D-28). Spegnere
+  # activate_user_on_success non basta: il link conserva una copia dell'utente fatta alla richiesta e
+  # lo user write la salva per intero, is_active compreso. Chi viene disattivato dopo la richiesta
+  # tornerebbe attivo. Per questo si legge sempre lo stato dal database, subito dopo il link (prima
+  # che si possa configurare un secondo fattore) e di nuovo subito prima di salvare la password.
+  - model: authentik_policies_expression.expressionpolicy
+    id: policy-recupero-disattivato
+    identifiers:
+      name: sestante-recupero-disattivato
+    attrs:
+      expression: |
+        # Vero = recupero da rifiutare (blueprint flow-recovery.yaml)
+        from authentik.core.models import User
+
+        persona = request.context.get("pending_user")
+        if persona is None or persona.pk is None:
+            return True
+        return not User.objects.filter(pk=persona.pk, is_active=True).exists()
+
+  - model: authentik_stages_deny.denystage
+    id: stage-recupero-rifiutato
+    identifiers:
+      name: sestante-recupero-rifiutato
+    attrs:
+      deny_message: Non puoi reimpostare la password di questo account. Rivolgiti alla segreteria regionale.
+
   - model: authentik_flows.flowstagebinding
     identifiers:
       target: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
@@ -101,6 +128,16 @@ entries:
       evaluate_on_plan: true
       re_evaluate_policies: false
       invalid_response_action: retry
+
+  - model: authentik_flows.flowstagebinding
+    id: binding-recupero-dopo-link
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
+      order: 22
+    attrs:
+      stage: !KeyOf stage-recupero-rifiutato
+      evaluate_on_plan: false
+      re_evaluate_policies: true
 
   # Secondo fattore (stesso stage del login, flow-authn-mfa.yaml): il link via email sostituisce la
   # password, non il secondo fattore (D-19). Prima della nuova password, così chi legge solo la
@@ -126,6 +163,16 @@ entries:
       invalid_response_action: retry
 
   - model: authentik_flows.flowstagebinding
+    id: binding-recupero-prima-di-salvare
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
+      order: 35
+    attrs:
+      stage: !KeyOf stage-recupero-rifiutato
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+
+  - model: authentik_flows.flowstagebinding
     identifiers:
       target: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
       order: 40
@@ -144,6 +191,23 @@ entries:
       evaluate_on_plan: true
       re_evaluate_policies: false
       invalid_response_action: retry
+
+  # failure_result: true = se la policy va in errore il recupero si rifiuta
+  - model: authentik_policies.policybinding
+    identifiers:
+      order: 0
+      policy: !KeyOf policy-recupero-disattivato
+      target: !KeyOf binding-recupero-dopo-link
+    attrs:
+      failure_result: true
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      order: 0
+      policy: !KeyOf policy-recupero-disattivato
+      target: !KeyOf binding-recupero-prima-di-salvare
+    attrs:
+      failure_result: true
 
   - model: authentik_stages_identification.identificationstage
     identifiers:
