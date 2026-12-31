@@ -3,10 +3,10 @@
 
 > Documento di **architettura e progettazione**, non di implementazione. Le decisioni sono
 > numerate al § 10.
-> **Sestante** è uno strumento di navigazione, coerente col filo nautico Plancia/Bussola.
+> **Sestante** è uno strumento di navigazione, coerente col filo nautico di Plancia.
 > Decisione di partenza: adottiamo **Authentik** come Identity Provider invece di costruire un
 > provider OIDC custom in Django. Questo documento disegna come Authentik si inserisce
-> nell'ecosistema AGESCI Campania (Plancia, Tana, Bussola, Catello, futuri), non come funziona
+> nell'ecosistema AGESCI Campania (Plancia, Tana, futuri), non come funziona
 > Authentik internamente (per quello, la documentazione ufficiale resta la fonte primaria).
 
 ---
@@ -14,8 +14,8 @@
 ## 1. Obiettivo
 
 Un utente che si autentica su una piattaforma (es. Plancia) non deve ripetere il login
-passando a un'altra (es. Bussola). Ogni piattaforma mantiene comunque i propri ruoli locali
-specifici (PGV/CRP/CSQ in Plancia, ruoli gruppo in Catello, ecc.). Due ruoli sono invece
+passando a un'altra (es. Tana). Ogni piattaforma mantiene comunque i propri ruoli locali
+specifici (PGV/CRP/CSQ in Plancia, ruoli della base in Tana, ecc.). Due ruoli sono invece
 **globali**, validi automaticamente su ogni piattaforma collegata all'SSO:
 
 - **ADMIN multi-piattaforma** — amministra tutte le piattaforme
@@ -30,7 +30,7 @@ nella sessione precedente.
 - Stack Python/Django/Celery/PostgreSQL, coerente con l'ecosistema esistente
 - Licenza MIT (community edition), utilizzabile liberamente
 - Deployment via Docker Compose, footprint contenuto — stesso pattern operativo di
-  Plancia/Catello
+  Plancia
 - Provider OIDC/OAuth2 certificato, con gestione utenti, gruppi, MFA e API di
   amministrazione già pronte — non lo costruiamo, lo configuriamo
 
@@ -39,11 +39,10 @@ nella sessione precedente.
 Sestante è un **servizio a sé**, con il proprio `docker-compose` (server + worker + PostgreSQL,
 dal compose ufficiale di Authentik, che non usa più Redis), esposto su
 `auth.agescicampania.net` dal reverse proxy Caddy comune (D-09). Non condivide database né
-processi con nessuna piattaforma — questo
-è il punto centrale della decisione presa nella sessione precedente (§8bis.1 del documento
-Bussola): un problema in una piattaforma non deve poter compromettere l'accesso alle altre.
+processi con nessuna piattaforma, ed è il punto centrale della scelta: un problema in una
+piattaforma non deve poter compromettere l'accesso alle altre.
 
-Ogni piattaforma (Plancia, Tana, Bussola, Catello, future) resta un progetto Django indipendente,
+Ogni piattaforma (Plancia, Tana, future) resta un progetto Django indipendente,
 con il proprio database, che si limita a **fidarsi** dell'identità e dei ruoli globali
 dichiarati da Sestante.
 
@@ -56,8 +55,6 @@ l'accesso):
 
 - `Provider: Plancia` / `Application: Plancia`
 - `Provider: Tana` / `Application: Tana`
-- `Provider: Bussola` / `Application: Bussola`
-- `Provider: Catello` / `Application: Catello`
 
 La configurazione è un blueprint per piattaforma, `blueprints/provider-<slug>.yaml`; il contratto
 verso le piattaforme è [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md).
@@ -96,28 +93,17 @@ Flusso al login:
 autonomia — altrimenti l'SSO non elimina davvero il re-login (D-06). Sestante la chiede sempre: anche
 dopo Google o Apple (D-18) e nel recupero della password (D-19).
 
-## 6. Il modulo di consultazione cross-piattaforma (in Bussola)
+## 6. Il modulo di consultazione cross-piattaforma (rimandato)
 
-Authentik conosce gli utenti e i **ruoli globali**, ma non sa nulla dei **ruoli locali** di
-ciascuna piattaforma — quelli restano nei rispettivi database. Il modulo che Andrea ha chiesto
-resta quindi un pannello su misura, non qualcosa che Authentik offre già pronto:
-
-- **Fonte 1 — Authentik**: elenco utenti registrati, stato (attivo/sospeso), appartenenza ai
-  gruppi globali (`admin-multipiattaforma`, `segreteria`), tramite l'**API di amministrazione**
-  di Authentik (autenticata con un token di servizio dedicato, permessi in sola lettura dove
-  possibile).
-- **Fonte 2 — ogni piattaforma**: un endpoint interno (`/api/sso/ruoli-locali/`, già previsto
-  nel documento Bussola) che riporta i ruoli locali assegnati a ciascun utente su quella
-  piattaforma.
-- Il modulo in Bussola aggrega le due fonti per dare la vista "utente → ruolo per piattaforma"
-  richiesta. Le **azioni di scrittura** (assegnare/revocare un ruolo globale) passano
-  dall'API di Authentik, non da uno storage locale in Bussola — Bussola resta un pannello di
-  consultazione/comando, non la fonte di verità.
+Un pannello con la vista "utente → ruolo per piattaforma". Doveva stare in Bussola, che non esiste
+più: sarà un modulo di Timone, non ancora in sviluppo e da progettare (D-22). Il punto di partenza:
+Authentik conosce gli utenti e i **ruoli globali**, mentre i **ruoli locali** stanno solo nei database
+delle singole piattaforme.
 
 ## 7. Migrazione degli utenti esistenti
 
 Plancia ha già utenti reali con account `django-allauth` locali (email, MFA, eventuali social
-provider collegati); Catello non è mai stato in produzione e non ha utenti da migrare.
+provider collegati).
 Passare all'SSO richiede una strategia di
 riconciliazione, non un semplice switch:
 
@@ -136,8 +122,6 @@ riconciliazione, non un semplice switch:
 
 - Client secret di ogni Provider Authentik trattati come segreti, mai committati.
 - Comunicazione Sestante↔piattaforme solo HTTPS.
-- Il token di servizio usato dal modulo di Bussola per leggere l'API di Authentik ha permessi
-  minimi necessari (sola lettura su utenti/gruppi), non un token amministrativo pieno.
 - Backup del database di Sestante trattato con la massima priorità: è la fonte di verità per
   l'accesso a *tutte* le piattaforme (D-10).
 
@@ -150,10 +134,8 @@ riconciliazione, non un semplice switch:
   globali) prima di estenderlo.
 - **Fase 2 — Migrazione utenti esistenti** sulla piattaforma pilota, con collegamento per email
   e periodo di transizione (§7).
-- **Fase 3 — Estensione alle altre piattaforme**: Tana, Catello (mai stato in produzione, quindi
-  integrazione diretta senza migrazione utenti) e Bussola nel suo scaffold da zero, che nasce
-  quindi già "SSO-ready" invece di dover essere ritoccata.
-- **Fase 4 — Modulo di consultazione cross-piattaforma** in Bussola (§6).
+- **Fase 3 — Estensione alle altre piattaforme**: Tana e quelle che verranno.
+- **Fase 4 — Modulo di consultazione cross-piattaforma**: rimandata, sarà un modulo di Timone (§6, D-22).
 
 ## 10. Decisioni
 
@@ -166,7 +148,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-01 | iniziale | L'Identity Provider è **Authentik** configurato, non un'app Django propria | § 2 |
 | D-02 | iniziale | Il nome è **Sestante** | — |
 | D-03 | iniziale, dominio dal 2026-11-13 | Il dominio è `auth.agescicampania.net`. `agescicampania.org` è abbandonato per un problema con il registrar, prima della produzione: host, URL ed email sono tutti su `.net` | — |
-| D-04 | iniziale | Piattaforma pilota: **Plancia**. Ha utenti reali; Catello non è mai stato in produzione, quindi non verificherebbe il flusso in condizioni vere | § 9 |
+| D-04 | iniziale | Piattaforma pilota: **Plancia**. Ha utenti reali, quindi verifica il flusso in condizioni vere | § 9 |
 | D-05 | iniziale | Ruoli globali come gruppi Authentik `admin-multipiattaforma` e `segreteria`, nel claim `groups`. I ruoli locali restano alle piattaforme | § 4 |
 | D-06 | iniziale | La MFA vive solo su Sestante: le piattaforme collegate non la richiedono di nuovo | § 5 |
 | D-07 | iniziale | Transizione di **60 giorni** sulla piattaforma pilota. Il login locale si disattiva solo dopo aver verificato che tutti gli utenti attivi abbiano fatto almeno un login SSO riuscito: non è una scadenza a calendario | § 7 |
@@ -184,6 +166,8 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-19 | 2026-12-31 | Il recupero della password via email chiede il secondo fattore prima della nuova password. Chi li ha persi tutti si rivolge a un amministratore | [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 | D-20 | 2026-12-31 | Niente Gravatar: senza un'immagine caricata si mostra l'emblema AGESCI Campania. Nessun dato degli utenti va a servizi esterni per le immagini | `AVATAR_MODI` in `scripts/_sestante.sh` |
 | D-21 | 2026-12-31 | Per Sestante il titolare dei dati è AGESCI nazionale; AGESCI Campania li tratta su sua delega. Contatto: segreg@campania.agesci.it | [`resources/privacy.html`](resources/privacy.html) |
+| D-22 | 2026-12-31 | Catello e Bussola non esistono più: tolti dalle piattaforme da collegare. Il modulo di consultazione dei ruoli, previsto in Bussola, sarà un modulo di Timone; per ora non è in sviluppo | § 6, § 9 |
+| D-23 | 2026-12-31 | Home pubblica su `/` solo per chi non ha il cookie di sessione di Sestante; per gli altri `/` resta di Authentik (login o elenco delle piattaforme) | [`resources/home.html`](resources/home.html), regola nel Caddy del frontend |
 
 ---
 

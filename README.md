@@ -6,8 +6,8 @@
 ![Docker Compose](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED.svg)
 ![Status](https://img.shields.io/badge/status-in%20produzione-brightgreen.svg)
 
-Identity Provider SSO condiviso per le piattaforme AGESCI Campania (Plancia, Tana, Bussola,
-Catello e future). Basato su [Authentik](https://goauthentik.io) (open source, MIT).
+Identity Provider SSO condiviso per le piattaforme AGESCI Campania (Plancia, Tana
+e future). Basato su [Authentik](https://goauthentik.io) (open source, MIT).
 
 Questo repository contiene la configurazione di deployment (Docker Compose, variabili
 d'ambiente, Blueprints) — non è un'applicazione Django custom.
@@ -49,8 +49,6 @@ In produzione sul server dedicato, `https://auth.agescicampania.net`. Stato dell
 |---|---|
 | Plancia | Collegata |
 | Tana | Collegata (piattaforma in versione di prova) |
-| Bussola | Non ancora collegata (nascerà SSO-ready) |
-| Catello | Non ancora collegata |
 
 ## Licenza
 

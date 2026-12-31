@@ -6,7 +6,7 @@ Riferimento di continuità per Claude Code. Documento di progettazione completo:
 ## Cos'è questo progetto
 
 Sestante è l'Identity Provider SSO condiviso per le piattaforme AGESCI Campania (Plancia,
-Tana, Bussola, Catello, future). **Non è un'app Django custom**: è un deployment configurato di
+Tana, future). **Non è un'app Django custom**: è un deployment configurato di
 [Authentik](https://goauthentik.io) (open source, MIT license, Python/Django/Celery/PostgreSQL
 sotto il cofano). Il lavoro qui è quasi tutto configurazione (Docker Compose, variabili
 d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
@@ -58,8 +58,8 @@ data, nello stesso commit. Le più importanti:
 | 0 | Deploy di Sestante sul server dedicato | fatta: amministratori nominali attivi, vecchio server spento. Da completare: backup notturno e copia sul NAS, prova di ripristino |
 | 1 | Prima integrazione: Plancia | fatta: attiva da Plancia 3.0.0 (registro in `docs/INTEGRAZIONE-SSO.md` § 9) |
 | 2 | Migrazione degli utenti di Plancia e transizione | da verificare con l'utente |
-| 3 | Altre piattaforme: Tana, Catello, Bussola | Tana collegata e con gli inviti in uso, ma ancora in versione di prova; Catello e Bussola da fare |
-| 4 | Modulo di consultazione dei ruoli in Bussola | da fare |
+| 3 | Altre piattaforme: Tana, poi Timone | Tana collegata e con gli inviti in uso, ma ancora in versione di prova; Timone in arrivo, da collegare |
+| 4 | Modulo di consultazione dei ruoli | rimandata: sarà un modulo di Timone, non ancora in sviluppo (D-22) |
 
 Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
 
@@ -106,6 +106,9 @@ Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
   `/static/dist/assets/agesci/` e dichiarati a Google (non spostarli). Vanno aggiornati, con la
   data, se cambiano dati trattati, fornitori o conservazione. I link nella pagina di accesso li
   imposta `imposta_link_legali` in `scripts/_sestante.sh`.
+- Home pubblica: `resources/home.html`, mostrata su `/` a chi non ha il cookie `authentik_session`
+  da una regola in `caddy/sites/sestante.caddy` del repo frontend (D-23). Elenca le piattaforme in
+  produzione: va aggiornata quando se ne collega una o ne cambia lo stato. Solo indirizzi assoluti.
 - Inviti dalle piattaforme: `blueprints/inviti-piattaforme.yaml` (flow `sestante-iscrizione-invito`,
   policy `sestante-accesso-piattaforme` legata a ogni applicazione nel suo `provider-<slug>.yaml`;
   lì anche, per chi invita, ruolo `inviti-<slug>` (uno per piattaforma: i permessi sugli inviti

@@ -2,7 +2,7 @@
 
 Istruzioni per chi sviluppa una piattaforma che usa il login SSO di Sestante
 (`https://auth.agescicampania.net`), **in particolare per gli agenti Claude Code che lavorano
-nei repository delle singole piattaforme** (Plancia, Bussola, Catello, nota spese, Tana,
+nei repository delle singole piattaforme** (Plancia, Tana, Timone,
 future). Valgono allo stesso modo per una piattaforma nuova e per una già esistente che viene
 reinstallata o collegata ex novo. Leggere per intero prima di toccare login, account utente,
 ruoli o MFA del progetto.

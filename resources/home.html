@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sestante – Piattaforme Regionali Scout Campania</title>
+  <meta name="description" content="Sestante è l'accesso unico alle piattaforme digitali di AGESCI Campania: un solo account per Plancia, Tana e i servizi che verranno.">
+  <!-- Mostrata anche su https://auth.agescicampania.net/ (regola nel Caddy del frontend): solo indirizzi assoluti -->
+  <link rel="icon" href="/static/dist/assets/agesci/favicon.png">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f6f3f8; color: #2a2230; line-height: 1.6; }
+    .testata { background: linear-gradient(rgba(50, 18, 80, .72), rgba(50, 18, 80, .82)), url("/static/dist/assets/agesci/background.jpeg") center / cover; color: #fff; text-align: center; padding: 3rem 1.25rem 3.5rem; }
+    .testata .logo { display: inline-block; background: #fff; border-radius: 1rem; padding: .9rem 1.1rem; }
+    .testata .logo img { display: block; height: 120px; width: auto; }
+    h1 { font-size: 2.4rem; line-height: 1.2; margin: 1.25rem 0 .25rem; }
+    .testata p { max-width: 38rem; margin: .5rem auto 1.75rem; font-size: 1.15rem; }
+    .pulsante { display: inline-block; background: #fff; color: #622599; font-weight: 700; font-size: 1.1rem; text-decoration: none; padding: .75rem 2.5rem; border-radius: .4rem; }
+    .pulsante:hover { background: #efe4f5; }
+    a:focus-visible { outline: 3px solid #f5b800; outline-offset: 3px; }
+    main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
+    h2 { color: #622599; font-size: 1.45rem; margin: 2.25rem 0 .75rem; }
+    h3 { color: #622599; font-size: 1.2rem; margin: 0 0 .5rem; }
+    main a { color: #622599; }
+    .schede { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.25rem; }
+    .scheda { background: #fff; border-top: 5px solid #7a1e99; border-radius: .5rem; padding: 1.25rem 1.5rem; box-shadow: 0 .25rem 1rem rgba(0, 0, 0, .08); }
+    .scheda p { margin: 0 0 .75rem; }
+    .scheda p:last-child { margin: 0; }
+    .nota { display: inline-block; font-size: .8rem; font-weight: 600; background: #efe4f5; color: #622599; border-radius: 1rem; padding: .05rem .7rem; margin-left: .4rem; vertical-align: middle; }
+    footer { border-top: 1px solid #ddd3e3; text-align: center; padding: 1.25rem; color: #5b5264; }
+    footer a { color: #622599; }
+    @media (max-width: 40rem) { h1 { font-size: 1.9rem; } .testata { padding: 2rem 1.25rem 2.5rem; } }
+  </style>
+</head>
+<body>
+<header class="testata">
+  <span class="logo"><img src="/static/dist/assets/agesci/logo.png" alt="AGESCI Campania"></span>
+  <h1>Sestante</h1>
+  <p>Un solo account per tutte le piattaforme digitali di AGESCI Campania.</p>
+  <a class="pulsante" href="/if/user/">Accedi</a>
+</header>
+<main>
+  <h2>Cos'è</h2>
+  <p>Il sestante serve a trovare la rotta. Il nostro ti porta nelle piattaforme regionali: entri una volta e passi
+    dall'una all'altra senza ripetere l'accesso, con una sola password da ricordare e un secondo passaggio di
+    verifica che protegge i dati di tutti.</p>
+
+  <h2>Le piattaforme</h2>
+  <div class="schede">
+    <section class="scheda">
+      <h3>Plancia</h3>
+      <p>La piattaforma dei <strong>Guidoncini Verdi</strong> per la Branca E/G: le squadriglie compilano il Diario di
+        Bordo, i capi lo completano e gli Incaricati lo valutano.</p>
+      <p><a href="https://plancia.agescicampania.net/">Vai a Plancia</a></p>
+    </section>
+    <section class="scheda">
+      <h3>Tana <span class="nota">in prova</span></h3>
+      <p>Il sito e le prenotazioni della <strong>Base Scout «Gianni Sabatino»</strong> di Aiello del Sabato. Il sito è
+        aperto a tutti; l'account Sestante serve a chi gestisce la base.</p>
+      <p><a href="https://baseaiello.agescicampania.net/">Vai a Tana</a></p>
+    </section>
+  </div>
+
+  <h2>Come si ottiene un account</h2>
+  <p>Non ci si registra da soli. L'account lo crea la segreteria regionale, oppure arriva con l'invito di una
+    piattaforma: in quel caso segui il link ricevuto per email. Se pensi di averne bisogno, scrivi a
+    <a href="mailto:segreg@campania.agesci.it">segreg@campania.agesci.it</a>.</p>
+
+  <h2>Non riesci a entrare?</h2>
+  <p>Password dimenticata o telefono cambiato: la
+    <a href="https://github.com/AGESCI-Campania/sestante/blob/main/docs/AIUTO-ACCESSO.md">guida all'accesso</a>
+    spiega cosa fare, passo per passo.</p>
+</main>
+<footer>
+  AGESCI Campania · <a href="/static/dist/assets/agesci/privacy.html">Privacy</a> ·
+  <a href="/static/dist/assets/agesci/termini.html">Termini di servizio</a>
+</footer>
+</body>
+</html>
