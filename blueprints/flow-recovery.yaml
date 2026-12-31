@@ -83,31 +83,40 @@ entries:
     identifiers:
       name: default-authentication-login
 
-  # Chi è disattivato non recupera la password e resta disattivato (D-28). Spegnere
-  # activate_user_on_success non basta: il link conserva una copia dell'utente fatta alla richiesta e
-  # lo user write la salva per intero, is_active compreso. Chi viene disattivato dopo la richiesta
-  # tornerebbe attivo. Per questo si legge sempre lo stato dal database, subito dopo il link (prima
-  # che si possa configurare un secondo fattore) e di nuovo subito prima di salvare la password.
+  # Controlli del recupero (D-28, D-29), subito dopo il link e di nuovo prima di salvare la password:
+  # l'account deve essere attivo e avere la stessa email di quando il link è stato creato. Poi si
+  # prosegue con l'utente riletto dal database, così si scrive solo la password.
   - model: authentik_policies_expression.expressionpolicy
     id: policy-recupero-disattivato
     identifiers:
       name: sestante-recupero-disattivato
     attrs:
       expression: |
-        # Vero = recupero da rifiutare (blueprint flow-recovery.yaml)
+        # Vero = recupero da rifiutare (blueprint flow-recovery.yaml). Se va bene, rimette nel
+        # flusso l'utente riletto dal database.
         from authentik.core.models import User
 
+        piano = request.context.get("flow_plan")
         persona = request.context.get("pending_user")
-        if persona is None or persona.pk is None:
+        link = request.context.get("is_restored")
+        if piano is None or persona is None or link is None:
             return True
-        return not User.objects.filter(pk=persona.pk, is_active=True).exists()
+        attuale = User.objects.filter(pk=persona.pk, is_active=True).first()
+        # L'utente com'era alla creazione del link: quello nel flusso può essere più recente
+        originale = link.plan.context.get("pending_user")
+        if attuale is None or originale is None or originale.pk != attuale.pk:
+            return True
+        if originale.email.strip().lower() != attuale.email.strip().lower():
+            return True
+        piano.context["pending_user"] = attuale
+        return False
 
   - model: authentik_stages_deny.denystage
     id: stage-recupero-rifiutato
     identifiers:
       name: sestante-recupero-rifiutato
     attrs:
-      deny_message: Non puoi reimpostare la password di questo account. Rivolgiti alla segreteria regionale.
+      deny_message: Non puoi reimpostare la password con questo link. Chiedine uno nuovo o rivolgiti alla segreteria regionale.
 
   - model: authentik_flows.flowstagebinding
     identifiers:

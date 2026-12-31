@@ -76,10 +76,13 @@ servono, valutare prima l'effetto di questo limite.
   - **non può più leggere la sua email**: la segreteria la corregge e gli manda il link di recupero.
 - **Utente disattivato che chiede il recupero della password** (D-28): resta disattivato e non entra,
   anche se legge ancora la sua email. La pagina di richiesta è uguale per tutti e l'email arriva
-  comunque; dopo il link compare «Non puoi reimpostare la password di questo account. Rivolgiti alla
-  segreteria regionale.». Vale anche per i link mandati dalla segreteria o da un amministratore e per chi
-  viene disattivato a recupero già iniziato. Per farlo rientrare: prima **riattivare** l'utente, poi
-  mandargli un link nuovo.
+  comunque; dopo il link compare «Non puoi reimpostare la password con questo link. Chiedine uno nuovo o
+  rivolgiti alla segreteria regionale.». Vale anche per i link mandati dalla segreteria o da un
+  amministratore e per chi viene disattivato a recupero già iniziato. Per farlo rientrare: prima
+  **riattivare** l'utente, poi mandargli un link nuovo.
+- **Email di un utente corretta** (D-29): i link di recupero creati prima non valgono più, compresi quelli
+  mandati dalla segreteria; ne serve uno nuovo. Chi è già entrato resta dentro: per farlo uscire un
+  amministratore ne elimina le sessioni.
 - **Verifica a mano dei permessi**: [agesci] `cd /opt/sestante && scripts/permessi_gestione_utenti.sh`
   stampa quanti utenti sono gestibili dalla segreteria e quanti esclusi, e quanti invitati
   dalle piattaforme hanno gruppi o ruoli non previsti.
