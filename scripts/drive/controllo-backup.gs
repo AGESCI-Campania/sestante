@@ -17,7 +17,8 @@ const AVVISI_A = 'INCOLLARE-EMAIL';
 const GIORNI = 90;
 const MINIMO = 14;
 const ORE_MASSIME = 26;
-const NOME = /^sestante-\d{8}-\d{6}\.tar\.gz\.age$/;
+// Gli archivi fino al 2026-12-30 hanno nel nome anche la versione di Authentik
+const NOME = /^sestante-\d{8}-\d{6}(-\d+(\.\d+)+)?\.tar\.gz\.age$/;
 
 function controllaBackup() {
   const problemi = [];
