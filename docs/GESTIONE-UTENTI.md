@@ -36,7 +36,8 @@ configurazione di Sestante.
   - lo stesso script li **toglie** a chi diventa amministratore o entra in `gestione-utenti`
     (finestra massima di un'ora: per una promozione urgente lanciarlo a mano).
 - Ogni creazione, modifica o eliminazione di utenti e gruppi fatta da un membro di
-  `gestione-utenti` genera una **notifica** (email e campanella) al gruppo `authentik Admins`.
+  `gestione-utenti` genera una **notifica** (email e campanella) al gruppo `authentik Admins`, con il
+  testo di `blueprints/avvisi.yaml`.
 
 ## Limite noto di Authentik (2026.8)
 

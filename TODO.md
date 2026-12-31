@@ -262,12 +262,10 @@ SCIM client per una sincronizzazione bidirezionale automatica senza codice custo
 **Obiettivo**: Permettere agli utenti di accedere a Sestante con i propri account
 Google, Microsoft o Apple, senza creare una password separata.
 
-Google e Apple sono pronti: blueprint `source-google.yaml` / `source-apple.yaml`, procedura
-in [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md). Resta da fare:
+Google e Apple sono attivi in produzione dal 2026-12-31 (procedura in
+[`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md)). Resta da fare:
 
-- [ ] Google: creare progetto e client su Google Cloud Console, compilare `.env` (docs/MFA-GOOGLE-APPLE.md)
-- [ ] Apple: App ID, Services ID e chiave su Apple Developer, `.env` e `secrets/apple-signin.p8`
-- [ ] Verifiche elencate in docs/MFA-GOOGLE-APPLE.md dopo `scripts/aggiorna.sh`
+- [ ] Completare le verifiche del § 3 della guida: utente senza secondo fattore, account sconosciuto
 
 Le redirect URI per tutti i provider seguono il pattern:
 `https://auth.agescicampania.net/source/oauth/callback/<slug>/`

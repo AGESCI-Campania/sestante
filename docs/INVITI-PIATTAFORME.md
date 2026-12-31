@@ -53,7 +53,8 @@ piattaforme: [INTEGRAZIONE-SSO.md § 10](INTEGRAZIONE-SSO.md#10-inviti-dalla-pia
 
 ## Controlli per gli amministratori
 
-- **Notifica** (email e campanella ad `authentik Admins`) per ogni invito creato.
+- **Avviso** per ogni invito creato, solo nella campanella di Sestante, agli `authentik Admins`
+  (testo in `blueprints/avvisi.yaml`).
 - **Controllo orario** (`scripts/permessi_gestione_utenti.sh`, timer `sestante-permessi.timer`):
   un utente con `piattaforme_consentite` che risulta in un gruppo o con un ruolo genera un
   avviso (evento `configuration_warning`, notificato dalla regola di default di Authentik).

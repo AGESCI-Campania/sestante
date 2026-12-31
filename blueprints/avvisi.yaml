@@ -1,0 +1,91 @@
+version: 1
+metadata:
+  name: Sestante - Avvisi agli amministratori
+
+# Testo leggibile per gli avvisi delle regole di Sestante (inviti-piattaforme.yaml,
+# rbac-gestione-utenti.yaml). I trasporti di serie mostrano i dati grezzi dell'evento, e nelle email
+# l'oggetto è sempre il nome tecnico dell'evento (es. "model_created").
+# Entrambi i trasporti sono di tipo `local` (campanella): la mappatura riscrive notification.body
+# prima del salvataggio e, nel secondo, manda anche l'email. Vanno applicati prima delle regole.
+
+entries:
+  - model: authentik_events.notificationwebhookmapping
+    id: testo-campanella
+    identifiers:
+      name: sestante-avviso-testo
+    attrs:
+      name: sestante-avviso-testo
+      expression: |
+        CON_EMAIL = False
+        AZIONI = {"model_created": "ha creato", "model_updated": "ha modificato", "model_deleted": "ha eliminato"}
+        OGGETTI = {"user": "l'utente", "group": "il gruppo", "invitation": "l'invito"}
+
+        evento = notification.event
+        modello = (evento.context or {}).get("model") or {}
+        autore = (evento.user or {}).get("username") or "Qualcuno"
+        azione = AZIONI.get(evento.action)
+        oggetto = OGGETTI.get(modello.get("model_name"))
+        if azione and oggetto:
+            testo = f"{autore} {azione} {oggetto} «{modello.get('name') or '?'}»."
+            notification.body = testo
+            if CON_EMAIL and user.email:
+                ak_send_email(
+                    user.email,
+                    f"Sestante: {testo[:-1]}",
+                    body=(
+                        f"Ciao {user.name or user.username},\n\n{testo}\n\n"
+                        "Se te lo aspettavi non devi fare nulla. Altrimenti controlla i dettagli:\n"
+                        f"https://auth.agescicampania.net/if/admin/#/events/log/{evento.pk}\n\n"
+                        "Ricevi questa email perché amministri Sestante, l'accesso unico alle "
+                        "piattaforme di AGESCI Campania."
+                    ),
+                )
+        return {}
+
+  - model: authentik_events.notificationtransport
+    identifiers:
+      name: sestante-campanella
+    attrs:
+      mode: local
+      webhook_mapping_body: !KeyOf testo-campanella
+
+  - model: authentik_events.notificationwebhookmapping
+    id: testo-email
+    identifiers:
+      name: sestante-avviso-testo-email
+    attrs:
+      name: sestante-avviso-testo-email
+      expression: |
+        # Uguale a sestante-avviso-testo, salvo CON_EMAIL: tenerle allineate
+        CON_EMAIL = True
+        AZIONI = {"model_created": "ha creato", "model_updated": "ha modificato", "model_deleted": "ha eliminato"}
+        OGGETTI = {"user": "l'utente", "group": "il gruppo", "invitation": "l'invito"}
+
+        evento = notification.event
+        modello = (evento.context or {}).get("model") or {}
+        autore = (evento.user or {}).get("username") or "Qualcuno"
+        azione = AZIONI.get(evento.action)
+        oggetto = OGGETTI.get(modello.get("model_name"))
+        if azione and oggetto:
+            testo = f"{autore} {azione} {oggetto} «{modello.get('name') or '?'}»."
+            notification.body = testo
+            if CON_EMAIL and user.email:
+                ak_send_email(
+                    user.email,
+                    f"Sestante: {testo[:-1]}",
+                    body=(
+                        f"Ciao {user.name or user.username},\n\n{testo}\n\n"
+                        "Se te lo aspettavi non devi fare nulla. Altrimenti controlla i dettagli:\n"
+                        f"https://auth.agescicampania.net/if/admin/#/events/log/{evento.pk}\n\n"
+                        "Ricevi questa email perché amministri Sestante, l'accesso unico alle "
+                        "piattaforme di AGESCI Campania."
+                    ),
+                )
+        return {}
+
+  - model: authentik_events.notificationtransport
+    identifiers:
+      name: sestante-campanella-email
+    attrs:
+      mode: local
+      webhook_mapping_body: !KeyOf testo-email

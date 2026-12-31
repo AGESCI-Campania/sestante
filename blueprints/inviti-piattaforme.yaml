@@ -347,8 +347,8 @@ entries:
       severity: notice
       destination_group: !Find [authentik_core.group, [name, authentik Admins]]
       transports:
-        - !Find [authentik_events.notificationtransport, [name, default-email-transport]]
-        - !Find [authentik_events.notificationtransport, [name, default-local-transport]]
+        # Solo campanella, con il testo di avvisi.yaml
+        - !Find [authentik_events.notificationtransport, [name, sestante-campanella]]
 
   - model: authentik_policies.policybinding
     identifiers:
