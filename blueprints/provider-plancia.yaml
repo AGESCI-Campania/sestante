@@ -39,7 +39,7 @@ entries:
       # all: ogni binding deve passare, compreso sestante-accesso-piattaforme (con any un altro
       # binding che passa farebbe entrare anche gli invitati di altre piattaforme)
       policy_engine_mode: all
-      meta_launch_url: "https://plancia.agescicampania.net/accounts/oidc/sestante/login/?next=/"
+      meta_launch_url: "https://plancia.agescicampania.net/accesso"
       # Icona nel dashboard: pubblicata da Plancia (INTEGRAZIONE-SSO.md § 4)
       meta_icon: "https://plancia.agescicampania.net/icone/icona-192.png"
 

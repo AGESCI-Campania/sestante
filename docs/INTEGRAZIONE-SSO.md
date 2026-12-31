@@ -268,7 +268,9 @@ SOCIALACCOUNT_ADAPTER = "<app>.adapters.<Nome>SocialAccountAdapter"
   più vecchie `/accounts/openid_connect/sestante/login/callback/`. Verificarlo sulla versione
   installata (`reverse("openid_connect_callback", kwargs={"provider_id": "sestante"})` in
   `manage.py shell`, o l'elenco URL) prima di comunicarlo all'utente per il blueprint. Il
-  launch URL è il corrispondente `/accounts/oidc/sestante/login/?next=/`.
+  launch URL è il corrispondente `/accounts/oidc/sestante/login/?next=/`; con allauth solo
+  headless (`HEADLESS_ONLY`) quell'indirizzo dà 404: usare la pagina di accesso della
+  piattaforma (es. Plancia dalla 3.0: `/accesso`). La callback non cambia.
 - Adapter: `is_auto_signup_allowed` vero solo per `provider == "sestante"` (gli altri social
   login, se presenti, restano solo collegamento a utenti esistenti); `pre_social_login` per il
   collegamento per email e la sincronizzazione dei ruoli globali; `populate_user` per i ruoli
