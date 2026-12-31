@@ -28,7 +28,7 @@ piattaforme: [INTEGRAZIONE-SSO.md § 10](INTEGRAZIONE-SSO.md#10-inviti-dalla-pia
      `attributes.piattaforma` e il ruolo `inviti-<piattaforma>` corrispondente (oppure un
      amministratore di Sestante, vedi [sotto](#invitare-una-persona-come-amministratore));
   3. se esiste già un account con quell'email o quello username (maiuscole e minuscole sono
-     indifferenti), mostra «Hai già un account Sestante…» e si ferma. Così non nascono doppioni;
+     indifferenti), mostra «Hai già un account…» e si ferma. Così non nascono doppioni;
   4. chiede nome, password e ripetizione della password, con le regole di Authentik per il
      cambio password. L'email arriva dall'invito, si vede ma non si cambia;
   5. ripete il controllo dei punti 1-3 e crea l'utente nel path `utenti/invitati`, senza gruppi;

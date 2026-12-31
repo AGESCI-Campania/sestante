@@ -71,7 +71,7 @@ entries:
             "Invito non valido o scaduto. Chiedi un nuovo invito a chi ti ha mandato il link."
         )
         ESISTENTE = (
-            "Hai già un account Sestante con questa email: entra nella piattaforma con "
+            "Hai già un account con questa email: entra nella piattaforma con "
             "«Accedi con SSO AGESCI Campania». Se non ricordi la password, usa «Password "
             "dimenticata?» nella pagina di accesso."
         )
@@ -320,7 +320,7 @@ entries:
         if request.obj is not None and request.obj.slug in consentite:
             return True
         ak_message(
-            "Il tuo account Sestante vale solo per la piattaforma che ti ha invitato. Per "
+            "Il tuo account vale solo per la piattaforma che ti ha invitato. Per "
             "accedere anche a questa chiedi alla segreteria regionale."
         )
         return False

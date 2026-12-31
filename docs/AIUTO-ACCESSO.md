@@ -47,7 +47,7 @@ né codice.
 
 **d) Nessuna delle tre?** Serve un amministratore: [scrivigli](#6-quando-scrivere-allamministratore).
 Dopo aver verificato che sei tu, toglie il vecchio telefono dal tuo account, e al prossimo accesso
-Sestante ti fa collegare quello nuovo. La procedura della password dimenticata qui non basta: anche
+potrai collegare quello nuovo. La procedura della password dimenticata qui non basta: anche
 quella chiede il codice.
 
 Se sei entrato con a, b o c, vai al punto 4 e [collega il telefono nuovo](#4-collegare-il-telefono-nuovo).

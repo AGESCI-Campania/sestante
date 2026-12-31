@@ -7,7 +7,7 @@ Tutto quello che serve per usare Google e Apple su Sestante con il secondo fatto
   [attivare Apple](#2-attivare-apple), [applicare e verificare](#3-applicare-e-verificare)
 - **Per chi usa le piattaforme**: [verifica in due passaggi di Google](#4-verifica-in-due-passaggi-di-google),
   [autenticazione a due fattori di Apple](#5-autenticazione-a-due-fattori-di-apple),
-  [primo accesso a Sestante](#6-primo-accesso-a-sestante)
+  [primo accesso](#6-primo-accesso)
 - [Problemi comuni](#problemi-comuni) e [disattivare](#disattivare)
 
 ## Come funziona
@@ -185,11 +185,11 @@ dispositivo Apple.
 Istruzioni ufficiali: [autenticazione a due fattori](https://support.apple.com/it-it/102660),
 [Accedi con Apple](https://support.apple.com/it-it/102609).
 
-### 6. Primo accesso a Sestante
+### 6. Primo accesso
 
 1. Nella pagina **Accedi** scegli **Google** o **Apple** ed entra con il tuo account. L'email deve essere
-   la stessa con cui sei registrato su Sestante.
-2. Sestante chiede il suo secondo fattore. Se ne hai già uno, usalo e hai finito.
+   la stessa del tuo account per le Piattaforme Regionali Scout Campania.
+2. Ti viene chiesto anche il secondo fattore delle piattaforme. Se ne hai già uno, usalo e hai finito.
 3. Se non ce l'hai, scegli come configurarlo:
    - **Passkey** (consigliata): confermi con impronta, volto o PIN. Si può salvare nel portachiavi di
      Apple o nel gestore delle password di Google;
@@ -210,9 +210,9 @@ Guida completa ai problemi di accesso: [AIUTO-ACCESSO.md](AIUTO-ACCESSO.md).
 
 | Problema | Soluzione |
 |---|---|
-| L'email dell'account Google o Apple è diversa da quella di Sestante | Entrare con la password, poi collegare l'account da **Impostazioni → Servizi connessi**. Da lì si può anche scollegare |
+| L'email dell'account Google o Apple è diversa da quella dell'account per le piattaforme | Entrare con la password, poi collegare l'account da **Impostazioni → Servizi connessi**. Da lì si può anche scollegare |
 | Con Apple si è scelto «Nascondi la mia email» | L'indirizzo `@privaterelay.appleid.com` non coincide: collegare l'account come sopra |
-| «Source is not configured for enrollment» | Non esiste un account Sestante con quell'email: va creato prima, o si usa l'altra email |
+| «Source is not configured for enrollment» | Non esiste un account per le piattaforme con quell'email: va creato prima, o si usa l'altra email |
 | Il pulsante non compare | Manca una variabile in `.env` (o il file `.p8`), oppure non è stato eseguito `scripts/aggiorna.sh` |
 | Google risponde `redirect_uri_mismatch` | L'indirizzo di ritorno nel client non è identico a quello del punto 1, barra finale compresa |
 | Telefono perso | [AIUTO-ACCESSO.md](AIUTO-ACCESSO.md), punto 1 |
