@@ -129,7 +129,7 @@ Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
 - Nuova versione di Authentik: riscaricare il compose ufficiale
   (`wget -O docker-compose.yml https://goauthentik.io/docker-compose.yml`), aggiornare
   `AUTHENTIK_TAG` in `.env.template`, commit e push, poi `scripts/aggiorna.sh` sul server.
-- Testi visibili agli utenti (pagine, messaggi, email, guide): il nome è «Piattaforme Regionali Scout
+- Testi visibili agli utenti (pagine, messaggi, email, guide): il nome è «Piattaforme Regionali AGESCI
   Campania», mai «Sestante», che è il nome interno (D-25).
 
 ## Cosa NON fare

@@ -4,7 +4,7 @@ metadata:
 
 entries:
   # Titolo della pagina di login (di default "Welcome to authentik!"); nella scheda del
-  # browser diventa "Accedi - Piattaforme Regionali Scout Campania"
+  # browser diventa "Accedi - Piattaforme Regionali AGESCI Campania"
   - model: authentik_flows.flow
     identifiers:
       slug: default-authentication-flow

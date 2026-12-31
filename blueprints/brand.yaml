@@ -1,6 +1,6 @@
 version: 1
 metadata:
-  name: Brand — Piattaforme Regionali Scout Campania
+  name: Brand — Piattaforme Regionali AGESCI Campania
 entries:
   - model: authentik_brands.brand
     state: present
@@ -14,7 +14,7 @@ entries:
       # auth.agescicampania.net (che non corrisponde a "authentik-default") Authentik usa un
       # brand vuoto interno — senza logo, CSS e flow di recupero.
       default: true
-      branding_title: "Piattaforme Regionali Scout Campania"
+      branding_title: "Piattaforme Regionali AGESCI Campania"
       branding_logo: "/static/dist/assets/agesci/logo.png"
       branding_favicon: "/static/dist/assets/agesci/favicon.png"
       default_locale: it

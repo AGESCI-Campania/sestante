@@ -26,8 +26,8 @@ Prova queste strade, nell'ordine.
 
 **a) Hai cambiato telefono? Controlla prima l'app sul telefono nuovo.** Google Authenticator
 (con il tuo account Google) e Microsoft Authenticator (con il backup attivo) riportano i codici
-sul telefono nuovo da soli. Se trovi la voce *Piattaforme Regionali Scout Campania* o il tuo
-indirizzo email, usa quel codice e hai finito.
+sul telefono nuovo da soli. Se trovi la voce *Piattaforme Regionali AGESCI Campania* (o
+*Piattaforme Regionali Scout Campania*, il nome di prima) o il tuo indirizzo email, usa quel codice e hai finito.
 
 **b) Hai i codici di recupero?** Sono codici di 12 caratteri, da usare una volta sola, che
 potresti aver stampato o salvato. Se li hai, dopo la password compare la scelta del metodo:
@@ -67,7 +67,7 @@ Se sei entrato con a, b o c, vai al punto 4 e [collega il telefono nuovo](#4-col
 
    ![Email inviata](img/aiuto-accesso/04-email-inviata.png)
 
-4. Nella posta trovi un'email **«Recupero password — Piattaforme Regionali Scout Campania»**.
+4. Nella posta trovi un'email **«Recupero password — Piattaforme Regionali AGESCI Campania»**.
    Clicca **Reimposta la password**. Il link vale **30 minuti**: se scade, ricomincia dal punto 1.
 
    ![Email di recupero](img/aiuto-accesso/05-email.png)

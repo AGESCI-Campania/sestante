@@ -31,13 +31,13 @@ entries:
             if CON_EMAIL and user.email:
                 ak_send_email(
                     user.email,
-                    f"{testo[:-1]} – Piattaforme Regionali Scout Campania",
+                    f"{testo[:-1]} – Piattaforme Regionali AGESCI Campania",
                     body=(
                         f"Ciao {user.name or user.username},\n\n{testo}\n\n"
                         "Se te lo aspettavi non devi fare nulla. Altrimenti controlla i dettagli:\n"
                         f"https://auth.agescicampania.net/if/admin/#/events/log/{evento.pk}\n\n"
                         "Ricevi questa email perché amministri l'accesso alle "
-                        "Piattaforme Regionali Scout Campania."
+                        "Piattaforme Regionali AGESCI Campania."
                     ),
                 )
         return {}
@@ -72,13 +72,13 @@ entries:
             if CON_EMAIL and user.email:
                 ak_send_email(
                     user.email,
-                    f"{testo[:-1]} – Piattaforme Regionali Scout Campania",
+                    f"{testo[:-1]} – Piattaforme Regionali AGESCI Campania",
                     body=(
                         f"Ciao {user.name or user.username},\n\n{testo}\n\n"
                         "Se te lo aspettavi non devi fare nulla. Altrimenti controlla i dettagli:\n"
                         f"https://auth.agescicampania.net/if/admin/#/events/log/{evento.pk}\n\n"
                         "Ricevi questa email perché amministri l'accesso alle "
-                        "Piattaforme Regionali Scout Campania."
+                        "Piattaforme Regionali AGESCI Campania."
                     ),
                 )
         return {}

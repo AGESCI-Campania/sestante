@@ -169,7 +169,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-22 | 2026-12-31 | Catello e Bussola non esistono più: tolti dalle piattaforme da collegare. Il modulo di consultazione dei ruoli, previsto in Bussola, sarà un modulo di Timone; per ora non è in sviluppo | § 6, § 9 |
 | D-23 | 2026-12-31 | Home pubblica su `/` solo per chi non ha il cookie di sessione di Sestante; per gli altri `/` resta di Authentik (login o elenco delle piattaforme) | [`resources/home.html`](resources/home.html), regola nel Caddy del frontend |
 | D-24 | 2026-12-31 | Anche gli amministratori di Sestante possono invitare una persona nuova. L'account nasce senza ruoli, che si assegnano a mano dopo l'iscrizione | [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) |
-| D-25 | 2026-12-31 | In tutto ciò che vedono gli utenti (pagine pubbliche, messaggi, email, guide) il nome è «Piattaforme Regionali Scout Campania», lo stesso dichiarato a Google; «Sestante» è il nome interno, usato solo nei documenti tecnici e per chi amministra | [`resources/`](resources), `blueprints/` |
+| D-25 | 2026-12-31 | In tutto ciò che vedono gli utenti (pagine pubbliche, messaggi, email, guide) il nome è «Piattaforme Regionali AGESCI Campania», lo stesso dichiarato a Google e Apple, coerente con l'emblema; fino al 2026-12-31 era «Piattaforme Regionali Scout Campania»; «Sestante» è il nome interno, usato solo nei documenti tecnici e per chi amministra | [`resources/`](resources), `blueprints/` |
 
 ---
 

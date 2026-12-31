@@ -47,7 +47,7 @@ Serve un account Google **dell'associazione**, non personale: chi lo gestisce de
 altri. Su [Google Cloud Console](https://console.cloud.google.com):
 
 1. Creare un progetto, per esempio `Sestante`.
-2. **Google Auth Platform → Branding**: nome dell'app «Piattaforme Regionali Scout Campania», email di
+2. **Google Auth Platform → Branding**: nome dell'app «Piattaforme Regionali AGESCI Campania», email di
    assistenza, dominio autorizzato `agescicampania.net` e questi indirizzi:
 
    | Campo | Indirizzo |
@@ -95,7 +95,7 @@ Profiles*:
 1. Annotare il **Team ID** (10 caratteri, nei dettagli dell'account).
 2. **Identifiers → + → App IDs**: tipo *App*, descrizione `Sestante`, Bundle ID esplicito
    `net.agescicampania.sestante`, con **Sign in with Apple** attivo.
-3. **Identifiers → + → Services IDs**: descrizione `Piattaforme Regionali Scout Campania` (è il nome che
+3. **Identifiers → + → Services IDs**: descrizione `Piattaforme Regionali AGESCI Campania` (è il nome che
    vedono gli utenti), identificativo `net.agescicampania.sestante.web`. Deve essere diverso da quello
    del punto 2.
 4. Aprire il Services ID appena creato, attivare **Sign in with Apple** e scegliere **Configure**:
@@ -188,7 +188,7 @@ Istruzioni ufficiali: [autenticazione a due fattori](https://support.apple.com/i
 ### 6. Primo accesso
 
 1. Nella pagina **Accedi** scegli **Google** o **Apple** ed entra con il tuo account. L'email deve essere
-   la stessa del tuo account per le Piattaforme Regionali Scout Campania.
+   la stessa del tuo account per le Piattaforme Regionali AGESCI Campania.
 2. Ti viene chiesto anche il secondo fattore delle piattaforme. Se ne hai già uno, usalo e hai finito.
 3. Se non ce l'hai, scegli come configurarlo:
    - **Passkey** (consigliata): confermi con impronta, volto o PIN. Si può salvare nel portachiavi di

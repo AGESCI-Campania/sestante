@@ -55,7 +55,7 @@ await p.pdf({
 	displayHeaderFooter: true,
 	headerTemplate: '<span></span>',
 	footerTemplate: `<div style="font-size:8pt;color:#888;width:100%;text-align:center;">
-		Piattaforme Regionali Scout Campania · Non riesco ad accedere · pagina
+		Piattaforme Regionali AGESCI Campania · Non riesco ad accedere · pagina
 		<span class="pageNumber"></span> di <span class="totalPages"></span></div>`,
 });
 await browser.close();

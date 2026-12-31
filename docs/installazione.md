@@ -267,7 +267,7 @@ Per il gruppo `gestione-utenti` della segreteria regionale: [GESTIONE-UTENTI.md]
 ### 5. Branding
 
 In una finestra anonima, su <https://auth.agescicampania.net> devono comparire il titolo
-"Piattaforme Regionali Scout Campania", logo, sfondo, favicon e pulsanti viola.
+"Piattaforme Regionali AGESCI Campania", logo, sfondo, favicon e pulsanti viola.
 
 Se mancano le immagini:
 
