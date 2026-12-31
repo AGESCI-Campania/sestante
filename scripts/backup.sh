@@ -17,7 +17,7 @@ dest="$(leggi_var BACKUP_DIR)"; dest="${dest:-backups}"
 giorni="$(leggi_var BACKUP_GIORNI)"; giorni="${giorni:-14}"
 [[ "$giorni" =~ ^[0-9]+$ ]] || errore "BACKUP_GIORNI non valido: $giorni"
 
-# Archivi leggibili dal gruppo della cartella (es. l'utente del NAS che li scarica), non da altri
+# Archivi leggibili dal gruppo della cartella (es. un utente dedicato a leggerli), non da altri
 umask 027
 mkdir -p "$dest"
 
@@ -44,3 +44,8 @@ find "$dest" -maxdepth 1 -name 'sestante-*.tar.gz' -mtime "+$giorni" -delete
 find "$dest" -maxdepth 1 -name '.sestante-*.parziale' -mmin +120 -delete
 
 info "Backup completato: $dest/$nome ($(du -h "$dest/$nome" | cut -f1))."
+
+# Copia cifrata su Drive, se configurata (docs/BACKUP.md). Se fallisce, fallisce anche la unit
+if [[ -n "$(leggi_var BACKUP_DRIVE_ID)" ]]; then
+	scripts/invia_backup.sh
+fi

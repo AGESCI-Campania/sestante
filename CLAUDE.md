@@ -55,7 +55,7 @@ data, nello stesso commit. Le più importanti:
 
 | Fase | Contenuto | Stato |
 |---|---|---|
-| 0 | Deploy di Sestante sul server dedicato | fatta: amministratori nominali attivi, vecchio server spento. Da completare: backup notturno e copia sul NAS, prova di ripristino |
+| 0 | Deploy di Sestante sul server dedicato | fatta: amministratori nominali attivi, vecchio server spento. Da completare: copia dei backup su Google Drive (script pronti, da attivare), prova di ripristino |
 | 1 | Prima integrazione: Plancia | fatta: attiva da Plancia 3.0.0 (registro in `docs/INTEGRAZIONE-SSO.md` § 9) |
 | 2 | Migrazione degli utenti di Plancia e transizione | da verificare con l'utente |
 | 3 | Altre piattaforme: Tana, poi Timone | Tana collegata e con gli inviti in uso, ma ancora in versione di prova; Timone in arrivo, da collegare |
@@ -88,6 +88,8 @@ Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
   rileggere il contratto e ricopiare il file.
 - Backup: `scripts/backup.sh` (DB + `.env` + `data/` + `secrets/` + `versione`), timer systemd `sestante-backup.timer`
   installato da `installa_backup_systemd` in `scripts/_sestante.sh`; procedura in `docs/BACKUP.md`.
+  Copia cifrata su un Drive condiviso con `scripts/invia_backup.sh` (D-26); blocco, pulizia a 90 giorni e
+  avvisi con `scripts/drive/controllo-backup.gs`, che gira su Google e si aggiorna lì a mano.
 - Segreteria regionale: gruppo `gestione-utenti` (crea utenti, assegna solo i ruoli globali, mai
   permessi sugli amministratori), `blueprints/rbac-gestione-utenti.yaml` + timer orario
   `sestante-permessi.timer`; regole e limite noto di Authentik in `docs/GESTIONE-UTENTI.md`.

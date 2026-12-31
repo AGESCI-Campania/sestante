@@ -8,7 +8,7 @@ fasi in `CLAUDE.md`.
 
 ## 1. Da completare sul server
 
-- [ ] Verificare il backup notturno e attivare la copia sul NAS ([`docs/BACKUP.md`](docs/BACKUP.md))
+- [ ] Verificare il backup notturno e attivare la copia cifrata su Google Drive, poi fare la prova di ripristino ([`docs/BACKUP.md`](docs/BACKUP.md))
 - [ ] Fare almeno una prova di ripristino (stessa guida, in fondo)
 - [ ] Verificare il gruppo `gestione-utenti` con una persona della segreteria
       ([`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md))

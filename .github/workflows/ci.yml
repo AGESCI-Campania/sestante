@@ -21,7 +21,7 @@ jobs:
         # Si controlla il modo registrato in git (100755), non quello del filesystem
         run: |
           esito=0
-          for f in scripts/installa.sh scripts/aggiorna.sh scripts/backup.sh scripts/permessi_gestione_utenti.sh; do
+          for f in scripts/installa.sh scripts/aggiorna.sh scripts/backup.sh scripts/invia_backup.sh scripts/permessi_gestione_utenti.sh; do
             if [[ "$(git ls-files -s -- "$f")" != 100755\ * ]]; then
               echo "::error file=$f::$f manca o non è committato con modo 100755"
               esito=1

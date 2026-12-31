@@ -21,7 +21,7 @@ d'ambiente, Blueprints) — non è un'applicazione Django custom.
   Sestante** (da dare agli agenti degli altri repo:
   <https://raw.githubusercontent.com/AGESCI-Campania/sestante/main/docs/INTEGRAZIONE-SSO.md>)
 - [`docs/installazione.md`](docs/installazione.md) — installazione, configurazione iniziale e aggiornamento sul server
-- [`docs/BACKUP.md`](docs/BACKUP.md) — backup notturno, copia su NAS, ripristino
+- [`docs/BACKUP.md`](docs/BACKUP.md) — backup notturno, copia cifrata su Google Drive, ripristino
 - [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) — cosa può fare la segreteria regionale (gruppo `gestione-utenti`)
 - [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) — inviti creati dalle piattaforme, account validi per la sola piattaforma che invita
 - [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md) — **accesso con Google e Apple e MFA**: attivazione sui portali e sul server, istruzioni per gli utenti

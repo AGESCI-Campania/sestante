@@ -154,7 +154,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-07 | iniziale | Transizione di **60 giorni** sulla piattaforma pilota. Il login locale si disattiva solo dopo aver verificato che tutti gli utenti attivi abbiano fatto almeno un login SSO riuscito: non è una scadenza a calendario | § 7 |
 | D-08 | iniziale | Amministrano Sestante **2-3 persone** con account nominali, mai un solo account. `akadmin` non si usa nel lavoro quotidiano | [`docs/installazione.md`](docs/installazione.md) |
 | D-09 | 2026-11-12 | Installazione da zero su un server dedicato, dietro il proxy Caddy di `agesci-campania-web-frontend`. Niente migrazione dalla vecchia istanza, usata solo per prove | § 3 |
-| D-10 | 2026-11-16 | Backup notturno sul server, copiato dal NAS che lo **scarica**: il server non può cancellare le copie | [`docs/BACKUP.md`](docs/BACKUP.md) |
+| D-10 | 2026-11-16 | Backup notturno sul server, copiato dal NAS che lo **scarica**: il server non può cancellare le copie. Copia sul NAS sostituita da D-26 | [`docs/BACKUP.md`](docs/BACKUP.md) |
 | D-11 | 2026-11-16 | La segreteria regionale gestisce gli utenti con il gruppo `gestione-utenti`: crea utenti e assegna solo i ruoli globali, senza permessi sugli amministratori | [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 | D-12 | 2026-11-17 | Accesso con Google e Apple solo per chi ha già un account, collegato per email: nessuna registrazione automatica | [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md) |
 | D-13 | 2026-11-17 | ~~Con Google e Apple vale la MFA del provider: Sestante non chiede il proprio secondo fattore.~~ **Superata da D-18** | [`docs/MFA-GOOGLE-APPLE.md`](docs/MFA-GOOGLE-APPLE.md) |
@@ -170,6 +170,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-23 | 2026-12-31 | Home pubblica su `/` solo per chi non ha il cookie di sessione di Sestante; per gli altri `/` resta di Authentik (login o elenco delle piattaforme) | [`resources/home.html`](resources/home.html), regola nel Caddy del frontend |
 | D-24 | 2026-12-31 | Anche gli amministratori di Sestante possono invitare una persona nuova. L'account nasce senza ruoli, che si assegnano a mano dopo l'iscrizione | [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) |
 | D-25 | 2026-12-31 | In tutto ciò che vedono gli utenti (pagine pubbliche, messaggi, email, guide) il nome è «Piattaforme Regionali AGESCI Campania», lo stesso dichiarato a Google e Apple, coerente con l'emblema; fino al 2026-12-31 era «Piattaforme Regionali Scout Campania»; «Sestante» è il nome interno, usato solo nei documenti tecnici e per chi amministra | [`resources/`](resources), `blueprints/` |
+| D-26 | 2026-12-31 | Copia dei backup fuori dal server su un Drive condiviso del Workspace di AGESCI Campania, al posto del NAS che non è disponibile. Cifrata prima dell'invio, con la chiave per aprirla fuori dal server e dal Drive; il service account aggiunge file e non può eliminarli; 90 giorni di conservazione | [`docs/BACKUP.md`](docs/BACKUP.md) |
 
 ---
 

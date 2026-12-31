@@ -18,8 +18,8 @@ lasciare tutti fuori. Il backup va quindi tenuto **anche fuori dal server**.
 Configurazione (blueprint, template, immagini, script) non serve: è in git.
 
 L'archivio contiene segreti: va trattato come una password. La cartella sul server è
-leggibile solo dal proprietario e dal gruppo della cartella; sul NAS limitarne l'accesso
-allo stesso modo.
+leggibile solo dal proprietario e dal gruppo della cartella; fuori dal server va
+solo cifrato.
 
 ## Quando
 
@@ -46,58 +46,110 @@ journalctl -u sestante-backup -n 50              # log
 ls -lh /opt/sestante/backups/
 ```
 
-## Copia sul NAS
+## Copia cifrata su Google Drive
 
-Il NAS **scarica** gli archivi dal server (pull), non è il server a inviarli: se il server
-fosse compromesso, non potrebbe cancellare le copie sul NAS. Si usa un utente dedicato che
-può solo leggere la cartella dei backup via rsync.
+Ogni notte, finito il backup, `scripts/invia_backup.sh` cifra l'archivio e lo carica in un Drive
+condiviso del Workspace di AGESCI Campania (D-26).
 
-### Sul server [admin], una volta
+- **Cifratura** con [age](https://age-encryption.org). Sul server c'è solo la chiave pubblica, che
+  chiude; la chiave privata, che apre, sta fuori dal server e dal Drive. **Se si perde la chiave
+  privata, le copie non si aprono più.**
+- **Il server non può eliminare le copie**: il service account è *Collaboratore* del Drive.
+  Potrebbe però modificarle, quindi ogni mattina lo script di Google le blocca: da quel momento le
+  sblocca solo un Gestore.
+- **Se una notte l'invio fallisce**, quella dopo recupera gli archivi mancanti (ultimi 14 giorni).
+- **Pulizia e avvisi** li fa `scripts/drive/controllo-backup.gs`, che gira su Google: cestina le copie
+  dopo 90 giorni (Google le elimina dopo altri 30) tenendo sempre almeno le ultime 14, e manda
+  un'email se manca la copia della notte. Avvisa quindi anche se il server è spento.
 
-```bash
-# utente senza password e senza sudo, usato solo dal NAS
-sudo adduser --disabled-password --comment "Lettura backup per il NAS" backup-nas
+### 1. Drive condiviso e service account
 
-# cartella dei backup: scrive agesci, legge il gruppo backup-nas; il bit setgid (2) fa
-# ereditare il gruppo ai nuovi archivi, che backup.sh crea già leggibili dal gruppo
-sudo install -d -o agesci -g backup-nas -m 2750 /opt/sestante/backups
-sudo chgrp backup-nas /opt/sestante/backups/* 2>/dev/null; sudo chmod g+r /opt/sestante/backups/* 2>/dev/null
+1. Creare il Drive condiviso con almeno due *Gestori* dell'organizzazione e nessun gruppo. Nelle
+   impostazioni lasciare attivo solo l'accesso di persone esterne all'organizzazione, perché Google
+   considera esterno il service account. L'ID del Drive è la parte dell'indirizzo dopo `/folders/`.
+2. Su Google Cloud abilitare *Google Drive API* e creare un service account solo per questo, senza
+   ruoli e senza delega a livello di dominio. Aggiungerlo al Drive come **Collaboratore**.
+3. Creare la sua chiave JSON. È un segreto: mai in git, per email o in chat.
 
-# chiave SSH del NAS limitata a rsync in sola lettura su quella cartella (rrsync è nel
-# pacchetto rsync di Ubuntu)
-sudo install -d -m 700 -o backup-nas -g backup-nas /home/backup-nas/.ssh
-echo 'command="/usr/bin/rrsync -ro /opt/sestante/backups/",restrict <CHIAVE-PUBBLICA-DEL-NAS>' \
-  | sudo tee /home/backup-nas/.ssh/authorized_keys >/dev/null
-sudo chown backup-nas:backup-nas /home/backup-nas/.ssh/authorized_keys
-sudo chmod 600 /home/backup-nas/.ssh/authorized_keys
-```
+### 2. Chiave di cifratura, sul proprio computer (mai sul server)
 
-`<CHIAVE-PUBBLICA-DEL-NAS>` è la riga `ssh-ed25519 AAAA… commento` generata sul NAS.
-
-### Sul NAS
-
-Generare una chiave SSH dedicata (`ssh-keygen -t ed25519 -N "" -f ~/.ssh/sestante_backup`),
-metterne la parte pubblica nel comando sopra e pianificare (ogni giorno, dopo le 04:30):
+Su un Mac con [Homebrew](https://brew.sh):
 
 ```bash
-rsync -a --exclude='.*' -e "ssh -i ~/.ssh/sestante_backup" \
-  backup-nas@<server>: /percorso/sul/nas/sestante/
+brew install age
+age-keygen -pq=false -o ~/Desktop/chiave-backup.txt
 ```
 
-- Con `rrsync` il percorso remoto è relativo alla cartella dei backup: `backup-nas@<server>:`
-  indica `/opt/sestante/backups/`.
-- `--exclude='.*'` salta gli archivi in scrittura (backup.sh li crea con un nome nascosto e
-  li rinomina solo a fine scrittura).
-- **Senza `--delete`**: il NAS conserva anche gli archivi che il server ha già ruotato. La
-  pulizia sul NAS va decisa a parte (es. tenere 30 giornalieri e 12 mensili).
-- Prova manuale dal NAS: `ssh -i ~/.ssh/sestante_backup backup-nas@<server>` deve essere
-  rifiutato (niente shell), mentre il comando `rsync` sopra deve scaricare i file.
-- Se il NAS lo permette, farsi avvisare quando l'archivio più recente è più vecchio di 2
-  giorni: è il modo per accorgersi che il backup sul server si è fermato.
+`-pq=false` è necessario: senza, le versioni recenti di `age` creano una chiave di tipo nuovo
+(`age1pq1…`, lunghissima) che quella di Ubuntu 26.04 non sa usare.
 
-Con un NAS Synology: Pannello di controllo → Utilità di pianificazione → attività
-pianificata con lo script `rsync` sopra (la chiave in una cartella dell'utente che esegue
-l'attività), oppure qualunque strumento che faccia pull via rsync su SSH.
+Il comando stampa la chiave pubblica (`age1…`). Il file contiene la privata (`AGE-SECRET-KEY-1…`):
+salvarne il contenuto in due posti sicuri, per esempio un gestore di password e una stampa in
+busta chiusa, poi eliminare il file dal computer e svuotare il cestino.
+
+### 3. Sul server
+
+[admin]
+
+```bash
+sudo apt install age rclone
+```
+
+Dal proprio computer, copiare la chiave JSON nella home dell'amministratore (è leggibile solo da lui):
+
+```bash
+scp ~/Downloads/<file>.json <amministratore>@<server>:service-account.json
+```
+
+[admin] Consegnarla ad `agesci` e togliere la copia:
+
+```bash
+sudo install -d -o agesci -g agesci -m 700 /home/agesci/.config /home/agesci/.config/sestante-backup
+sudo install -o agesci -g agesci -m 600 ~/service-account.json /home/agesci/.config/sestante-backup/
+rm ~/service-account.json
+```
+
+Poi eliminare il file JSON anche dal proprio computer: se serve di nuovo, si crea una chiave nuova.
+Per questo la chiave non è negli archivi.
+
+[agesci] Aggiungere in `/opt/sestante/.env`, senza virgolette né commenti sulla stessa riga:
+
+```bash
+BACKUP_DRIVE_ID=<id-del-drive>
+BACKUP_CHIAVE_PUBBLICA=age1…
+```
+
+e provare: `scripts/invia_backup.sh`. Il primo invio carica tutti gli archivi degli ultimi 14 giorni.
+Da lì in poi ci pensa il timer del backup.
+
+### 4. Controllo quotidiano su Google
+
+Con l'account di un **Gestore** del Drive:
+
+1. Aprire <https://script.google.com> → **Nuovo progetto**, nome `Controllo backup Sestante`. Il
+   progetto resta nel Drive personale: **mai spostarlo nel Drive condiviso dei backup**, dove il
+   service account potrebbe modificarlo.
+2. **Impostazioni progetto**: fuso orario `Europe/Rome`.
+3. **Editor → Servizi → +** → **Drive API**, versione `v3`, nome `Drive` → **Aggiungi**.
+4. Sostituire il contenuto di `Codice.gs` con quello di
+   [`scripts/drive/controllo-backup.gs`](../scripts/drive/controllo-backup.gs), compilare
+   `DRIVE_ID` e `AVVISI_A` e salvare.
+5. Scegliere la funzione `installa` → **Esegui** e accettare le autorizzazioni. Arriva un'email di
+   conferma; nel Drive le copie risultano bloccate.
+
+Il controllo gira ogni giorno fra le 7 e le 8. Le modifiche al file in questo repo vanno riportate
+lì a mano. Se il Gestore lascia l'incarico, un altro deve rifare questi passi con il suo account.
+
+### Aprire una copia
+
+Un Gestore scarica il file `.age` dal Drive e, dove ha la chiave privata:
+
+```bash
+age --decrypt -i chiave-backup.txt -o sestante-AAAAMMGG-HHMMSS.tar.gz sestante-AAAAMMGG-HHMMSS.tar.gz.age
+```
+
+Si ottiene l'archivio descritto sopra, da usare nel ripristino. Contiene segreti in chiaro: eliminarlo
+appena finito.
 
 ## Ripristino
 
@@ -105,7 +157,7 @@ l'attività), oppure qualunque strumento che faccia pull via rsync su SSH.
 
 1. Preparare il server e il frontend come per una prima installazione, creare
    `/opt/sestante` e clonare il repo, **senza** lanciare `scripts/installa.sh`.
-2. [agesci] Estrarre l'archivio e rimettere `.env`, `data/` e `secrets/`:
+2. [agesci] Se l'archivio arriva da Drive, prima decifrarlo (*Aprire una copia*). Estrarlo e rimettere `.env`, `data/` e `secrets/`:
 
    ```bash
    cd /opt/sestante

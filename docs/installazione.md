@@ -383,4 +383,5 @@ versione precedente richiede il ripristino del database: [BACKUP.md](BACKUP.md).
 | Blueprint non applicati | leggere l'errore stampato, poi rilanciare lo script |
 | Email non inviate | sezione email di `.env`, poi `docker compose up -d` |
 
-Backup, copia fuori dal server e ripristino: [BACKUP.md](BACKUP.md).
+Backup, copia cifrata su Google Drive (`BACKUP_DRIVE_ID` e `BACKUP_CHIAVE_PUBBLICA` in `.env`) e
+ripristino: [BACKUP.md](BACKUP.md).
