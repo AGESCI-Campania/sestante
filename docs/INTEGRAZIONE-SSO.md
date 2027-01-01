@@ -179,6 +179,10 @@ Con gli scope `openid profile email`:
 | `name`, `given_name`, `preferred_username`, `nickname` | anagrafica di base |
 | `groups` | lista dei **nomi** dei gruppi Authentik dell'utente |
 
+- `given_name` contiene nome e cognome insieme, come `name`, e `family_name` di norma non arriva (Authentik
+  li manda separati solo se l'account ha quegli attributi, che Sestante non imposta). Per avere i due campi
+  separati, la piattaforma divide `name` quando manca `family_name` e permette di correggerli: usare
+  `given_name` come nome e ricavare il cognome da `name` ripete il cognome.
 - Considerare solo i gruppi noti (`admin-multipiattaforma`, `segreteria`) e ignorare gli
   altri: l'utente può appartenere anche a gruppi interni di Authentik.
 - Leggere i claim dalla risposta `userinfo`, con l'`id_token` come riserva.
