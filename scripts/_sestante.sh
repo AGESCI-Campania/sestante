@@ -21,6 +21,7 @@ BLUEPRINTS=(
 	local/traduzioni.yaml
 	local/flow-avatar.yaml
 	local/rbac-gestione-utenti.yaml
+	local/provider-timone-account.yaml
 )
 
 # Applica i blueprint con qualche tentativo: al primo avvio i flow di default

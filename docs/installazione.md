@@ -311,6 +311,9 @@ Provare con un utente di test, senza gruppi e con una password provvisoria.
   Plancia, Tana e Timone sono già creati dai blueprint. Client ID e secret si prendono quando si
   installa la piattaforma, da <https://auth.agescicampania.net/if/admin/#/core/providers>. Si
   mettono solo nel `.env` della piattaforma, mai in chat, email o repo.
+- Pagina «Account e piattaforme» di Timone: usa un secondo provider, «Timone AGESCI Campania - account». Client
+  ID e secret vanno in `/opt/timone/.env` come `SESTANTE_ACCOUNT_CLIENT_ID` e
+  `SESTANTE_ACCOUNT_CLIENT_SECRET`, poi `docker compose up -d` in `/opt/timone`.
 
 ### 8. Prova di riavvio [admin]
 

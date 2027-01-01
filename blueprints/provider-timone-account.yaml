@@ -1,0 +1,60 @@
+version: 1
+metadata:
+  name: Sestante - Provider Timone, lettura degli account
+
+# Pagina «Account e piattaforme» di Timone: chi è in gestione-utenti vi legge gli account di Sestante con i
+# PROPRI permessi. È separato da provider-timone.yaml perché il token vale per le API di Sestante: nel login
+# normale lo avrebbero tutti. Nessun account di servizio e nessun refresh token.
+# Lo scope goauthentik.io/api dà al token tutti i poteri della persona, non solo la lettura: vale anche per
+# gli amministratori di Sestante che sono nel gruppo (D-32).
+
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    id: provider-timone-account
+    identifiers:
+      name: Timone AGESCI Campania - account
+    attrs:
+      name: Timone AGESCI Campania - account
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      client_type: confidential
+      grant_types:
+        - authorization_code
+      # client_id e client_secret li genera Authentik: da https://auth.agescicampania.net/if/admin/#/core/providers
+      # → Timone AGESCI Campania - account → modifica, in /opt/timone/.env come SESTANTE_ACCOUNT_CLIENT_ID e
+      # SESTANTE_ACCOUNT_CLIENT_SECRET.
+      # Uguale a provider-timone.yaml: Timone controlla che sia la stessa persona
+      sub_mode: hashed_user_id
+      access_token_validity: minutes=15
+      redirect_uris:
+        - url: "https://segreteria.agescicampania.net/account/ritorno/"
+          matching_mode: strict
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, goauthentik.io/api]]
+
+  - model: authentik_core.application
+    id: applicazione-timone-account
+    identifiers:
+      slug: timone-account
+    attrs:
+      name: Timone – Account e piattaforme
+      slug: timone-account
+      provider: !KeyOf provider-timone-account
+      # all: servono sia il gruppo sia la regola sulle piattaforme consentite
+      policy_engine_mode: all
+      # Non compare fra le piattaforme: ci si arriva solo da Timone
+      meta_launch_url: "blank://blank"
+      meta_hide: true
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      order: 0
+      target: !KeyOf applicazione-timone-account
+      group: !Find [authentik_core.group, [name, gestione-utenti]]
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      order: 1
+      policy: !Find [authentik_policies_expression.expressionpolicy, [name, sestante-accesso-piattaforme]]
+      target: !KeyOf applicazione-timone-account

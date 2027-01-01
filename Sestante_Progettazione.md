@@ -93,12 +93,13 @@ Flusso al login:
 autonomia — altrimenti l'SSO non elimina davvero il re-login (D-06). Sestante la chiede sempre: anche
 dopo Google o Apple (D-18) e nel recupero della password (D-19).
 
-## 6. Il modulo di consultazione cross-piattaforma (rimandato)
+## 6. Il modulo di consultazione cross-piattaforma
 
 Un pannello con la vista "utente → ruolo per piattaforma". Doveva stare in Bussola, che non esiste
-più: sarà un modulo di Timone, non ancora in sviluppo e da progettare (D-22). Il punto di partenza:
-Authentik conosce gli utenti e i **ruoli globali**, mentre i **ruoli locali** stanno solo nei database
-delle singole piattaforme.
+più: è il modulo «Account e piattaforme» di Timone (D-22). Authentik conosce gli utenti e i **ruoli
+globali**, mentre i **ruoli locali** stanno solo nei database delle singole piattaforme, che li comunicano a
+Timone secondo `INTEGRAZIONE-RUOLI.md` delle linee guida. Gli account di Sestante Timone li legge con un token
+della persona collegata, mai con un account di servizio (D-32).
 
 ## 7. Migrazione degli utenti esistenti
 
@@ -135,7 +136,7 @@ riconciliazione, non un semplice switch:
 - **Fase 2 — Migrazione utenti esistenti** sulla piattaforma pilota, con collegamento per email
   e periodo di transizione (§7).
 - **Fase 3 — Estensione alle altre piattaforme**: Tana e quelle che verranno.
-- **Fase 4 — Modulo di consultazione cross-piattaforma**: rimandata, sarà un modulo di Timone (§6, D-22).
+- **Fase 4 — Modulo di consultazione cross-piattaforma**: modulo «Account e piattaforme» di Timone (§6, D-22, D-32).
 
 ## 10. Decisioni
 
@@ -166,7 +167,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-19 | 2026-12-31 | Il recupero della password via email chiede il secondo fattore prima della nuova password. Chi li ha persi tutti si rivolge a un amministratore | [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 | D-20 | 2026-12-31 | Niente Gravatar: senza un'immagine caricata si mostra l'emblema AGESCI Campania. Nessun dato degli utenti va a servizi esterni per le immagini | `AVATAR_MODI` in `scripts/_sestante.sh` |
 | D-21 | 2026-12-31 | Per Sestante il titolare dei dati è AGESCI nazionale; AGESCI Campania li tratta su sua delega. Contatto: segreg@campania.agesci.it | [`resources/privacy.html`](resources/privacy.html) |
-| D-22 | 2026-12-31 | Catello e Bussola non esistono più: tolti dalle piattaforme da collegare. Il modulo di consultazione dei ruoli, previsto in Bussola, sarà un modulo di Timone; per ora non è in sviluppo | § 6, § 9 |
+| D-22 | 2026-12-31 | Catello e Bussola non esistono più: tolti dalle piattaforme da collegare. Il modulo di consultazione dei ruoli, previsto in Bussola, sarà un modulo di Timone; al 2026-12-31 non era in sviluppo, dal 2027-01-01 lo è (D-32) | § 6, § 9 |
 | D-23 | 2026-12-31 | Home pubblica su `/` solo per chi non ha il cookie di sessione di Sestante; per gli altri `/` resta di Authentik (login o elenco delle piattaforme) | [`resources/home.html`](resources/home.html), regola nel Caddy del frontend |
 | D-24 | 2026-12-31 | Anche gli amministratori di Sestante possono invitare una persona nuova. L'account nasce senza ruoli, che si assegnano a mano dopo l'iscrizione | [`docs/INVITI-PIATTAFORME.md`](docs/INVITI-PIATTAFORME.md) |
 | D-25 | 2026-12-31 | In tutto ciò che vedono gli utenti (pagine pubbliche, messaggi, email, guide) il nome è «Piattaforme Regionali AGESCI Campania», lo stesso dichiarato a Google e Apple, coerente con l'emblema; fino al 2026-12-31 era «Piattaforme Regionali Scout Campania»; «Sestante» è il nome interno, usato solo nei documenti tecnici e per chi amministra | [`resources/`](resources), `blueprints/` |
@@ -176,6 +177,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-29 | 2026-12-31 | Cambiare o recuperare la password scrive solo la password, partendo dai dati aggiornati dell'utente. Un link di recupero vale solo finché l'email dell'account è quella di quando è stato creato | [`blueprints/flow-recovery.yaml`](blueprints/flow-recovery.yaml), [`blueprints/flow-cambio-password.yaml`](blueprints/flow-cambio-password.yaml) |
 | D-30 | 2027-01-01 | La segreteria può mandare via email il link di recupero alle persone che gestisce: il ruolo `gestione-utenti` vede il solo stage `default-recovery-email`, mai gli altri | [`blueprints/rbac-gestione-utenti.yaml`](blueprints/rbac-gestione-utenti.yaml) |
 | D-31 | 2027-01-01 | Token API di chi è in `gestione-utenti`: avviso agli amministratori quando ne crea o modifica uno, e procedura per un operatore compromesso; nessun blocco sul proxy | [`blueprints/avvisi.yaml`](blueprints/avvisi.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
+| D-32 | 2027-01-01 | Timone legge gli account di Sestante con un token della persona collegata, da un provider separato riservato a `gestione-utenti`: 15 minuti, nessun rinnovo, nessun account di servizio. Il token ha tutti i poteri della persona, non solo la lettura. Gli amministratori di Sestante che sono nel gruppo non sono esclusi: mentre usano la pagina, Timone ha un token con i loro poteri | [`blueprints/provider-timone-account.yaml`](blueprints/provider-timone-account.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 
 ---
 

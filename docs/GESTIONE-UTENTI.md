@@ -44,6 +44,25 @@ configurazione di Sestante.
   ha bisogno: se l'avviso arriva inatteso, chiedere alla persona e, nel dubbio, seguire
   [Operatore compromesso](#operatore-compromesso).
 
+## Pagina «Account e piattaforme» di Timone
+
+Chi è in `gestione-utenti` può consultare da Timone, in sola lettura, gli account, le piattaforme in cui ogni
+persona può entrare e i suoi ruoli (D-32). Timone riceve da Sestante un token della persona collegata
+([`blueprints/provider-timone-account.yaml`](../blueprints/provider-timone-account.yaml)):
+
+- vale al massimo 15 minuti, non si rinnova e Timone lo revoca all'uscita;
+- ha gli stessi poteri della persona, non solo la lettura: a limitarsi a leggere è Timone. Vale anche per gli
+  amministratori di Sestante, se sono nel gruppo;
+- chi non è in `gestione-utenti` non lo ottiene, nemmeno se è amministratore di Sestante;
+- togliere la persona dal gruppo non annulla un token già dato, che resta valido fino alla scadenza;
+  disattivare l'account lo elimina subito, e non torna valido alla riattivazione;
+- non compare fra i token dell'utente e non genera l'avviso D-31; ogni richiesta resta nel registro degli
+  eventi come autorizzazione di «Timone – Account e piattaforme».
+
+Se Timone fosse compromesso, un amministratore cambia subito il client secret: in
+<https://auth.agescicampania.net/if/admin/#/core/providers> modifica «Timone AGESCI Campania - account».
+Così non si ottengono altri token; quelli già dati scadono entro 15 minuti.
+
 ## Limite noto di Authentik (2026.8)
 
 Chi può creare o modificare un utente può, usando direttamente le API, inserirlo in
