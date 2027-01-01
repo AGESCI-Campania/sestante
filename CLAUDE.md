@@ -16,7 +16,7 @@ d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
 Questo repo segue le linee guida delle piattaforme AGESCI Campania:
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v2.2** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v2.3** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **A ogni nuovo sviluppo, prima di iniziare**: controllare se è uscita una versione nuova delle
   linee guida, se il contratto del frontend è cambiato e se `scripts/_comune.sh` è ancora identico
@@ -148,6 +148,10 @@ sempre.
   `gh issue create --project "Segnalazioni AGESCI Campania" --label <bug|richiesta>`, più
   `sicurezza` se serve.
 - Le issue sono pubbliche: mai dati personali. Vulnerabilità solo in privato, dalla scheda Security.
+- Tieni aggiornata la colonna della board, senza chiedere conferma: «Backlog» se è rimandata o manca
+  qualcosa, «Ready» quando è pronta da sviluppare, «In progress» quando cominci, «In review» quando
+  aspetta una verifica, il rilascio o una conferma; «Done» arriva da sola con la chiusura, mai a mano:
+  `gh project item-edit 1 --owner AGESCI-Campania --url <issue> --field Status --value "In progress"`.
 - Nei commit `Refs #n`, mai `Fixes #n` o `Closes #n`.
 - Si chiude dopo il rilascio e la verifica di chi l'ha chiesta, con un commento: cosa è cambiato e
   in quale versione. La chiudi tu, se la modifica è in questo repo, dopo la conferma di chi l'ha
