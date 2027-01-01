@@ -93,3 +93,31 @@ entries:
     attrs:
       mode: local
       webhook_mapping_body: !KeyOf testo-email
+
+  # --- Destinatario degli avvisi di serie di Authentik ---
+  # Il blueprint di Authentik 2026.8 (default/events-default.yaml) assegna il gruppo con un nome di
+  # campo superato, che viene ignorato: le regole restano senza destinatario e non avvisano nessuno.
+  # Qui si imposta solo il gruppo; trasporti e condizioni restano quelli di serie.
+  - model: authentik_events.notificationrule
+    identifiers:
+      name: default-notify-configuration-error
+    attrs:
+      destination_group: !Find [authentik_core.group, [name, authentik Admins]]
+
+  - model: authentik_events.notificationrule
+    identifiers:
+      name: default-notify-configuration-warning
+    attrs:
+      destination_group: !Find [authentik_core.group, [name, authentik Admins]]
+
+  - model: authentik_events.notificationrule
+    identifiers:
+      name: default-notify-update
+    attrs:
+      destination_group: !Find [authentik_core.group, [name, authentik Admins]]
+
+  - model: authentik_events.notificationrule
+    identifiers:
+      name: default-notify-exception
+    attrs:
+      destination_group: !Find [authentik_core.group, [name, authentik Admins]]

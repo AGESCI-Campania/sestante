@@ -57,7 +57,8 @@ piattaforme: [INTEGRAZIONE-SSO.md § 10](INTEGRAZIONE-SSO.md#10-inviti-dalla-pia
   (testo in `blueprints/avvisi.yaml`).
 - **Controllo orario** (`scripts/permessi_gestione_utenti.sh`, timer `sestante-permessi.timer`):
   un utente con `piattaforme_consentite` che risulta in un gruppo o con un ruolo genera un
-  avviso (evento `configuration_warning`, notificato dalla regola di default di Authentik).
+  avviso (evento `configuration_warning`, notificato dalla regola di serie di Authentik, a cui
+  `blueprints/avvisi.yaml` assegna come destinatari gli `authentik Admins`).
   L'avviso si ripete ogni ora finché il caso non è risolto.
 - Gli invitati si trovano in Directory → Users, path `utenti/invitati`.
 
