@@ -108,8 +108,9 @@ che hanno gruppi.
    uguale allo slug dell'applicazione e quel ruolo; il token `svc-<slug>-inviti`.
 2. Commit, push e `scripts/aggiorna.sh` sul server.
 3. Copiare la chiave da <https://auth.agescicampania.net/if/admin/#/core/tokens>, token
-   `svc-<slug>-inviti`, pulsante di copia del token, e metterla nel `.env` della piattaforma come
-   `SESTANTE_INVITI_TOKEN`. La chiave non va mai in un repo.
+   `svc-<slug>-inviti`, pulsante di copia del token, e metterla nella piattaforma: nel `.env` come
+   `SESTANTE_INVITI_TOKEN` o, se lo prevede, nelle sue impostazioni (INTEGRAZIONE-SSO.md § 10.1). La
+   chiave non va mai in un repo.
 
 Il binding di `sestante-accesso-piattaforme` all'applicazione va messo in **ogni**
 `provider-<slug>.yaml`, anche se la piattaforma non invita. Senza binding gli invitati delle
@@ -118,7 +119,7 @@ altre piattaforme ci entrerebbero.
 ### Ruotare il token di una piattaforma
 
 Directory → Tokens and App passwords → `svc-<slug>-inviti` → eliminare. Poi lanciare
-`scripts/aggiorna.sh`, che lo ricrea con una chiave nuova, e copiare la chiave nel `.env` della
+`scripts/aggiorna.sh`, che lo ricrea con una chiave nuova, e copiare la chiave nella
 piattaforma come sopra. Fino a quel momento la piattaforma non può creare inviti; quelli già
 spediti restano validi.
 

@@ -43,18 +43,20 @@ Decisioni già prese (non rimetterle in discussione senza l'utente):
 
 | Cosa | Dove | Chi |
 |---|---|---|
-| Provider OIDC + Application in Authentik | `blueprints/provider-<slug>.yaml` nel repo `sestante` | **l'utente** (l'agente della piattaforma prepara il contenuto, § 4) |
+| Provider OIDC + Application in Authentik | `blueprints/provider-<slug>.yaml` nel repo `sestante` | **Sestante**, con la conferma dell'utente (l'agente della piattaforma prepara il contenuto e lo chiede con una issue, § 4) |
 | Client ID / secret | generati da Authentik all'applicazione del blueprint | l'utente li copia nel `.env` della piattaforma |
 | Codice di login, mappatura ruoli, provisioning | repo della piattaforma | agente della piattaforma |
-| Account di servizio e token per gli inviti (facoltativo, § 10) | stesso blueprint della piattaforma | **l'utente**; il token va nel `.env` della piattaforma |
+| Account di servizio e token per gli inviti (facoltativo, § 10) | stesso blueprint della piattaforma | **Sestante**, come sopra; il token lo copia l'utente nella piattaforma: nel `.env` o cifrato nel database (§ 10.1) |
 | Blocco Caddy, rete, header proxy | `docs/INTEGRAZIONE.md` del frontend | come da quel documento |
 
 Regole per l'agente della piattaforma:
 
 - **Non modificare il repo `sestante`** e non creare Provider/Application a mano in UI o via
-  API: preparare il blueprint (§ 4) e consegnarlo all'utente.
+  API: preparare il blueprint (§ 4) e chiederne l'aggiunta con una issue nel repo `sestante`
+  (linee guida § 16), mai con segreti nel testo.
 - **Mai committare** client secret o altri segreti: vanno nel `.env` della piattaforma
-  (escluso da git) e in `.env.template` solo come chiave vuota con un commento.
+  (escluso da git) e in `.env.template` solo come chiave vuota con un commento. Unica eccezione il token
+  degli inviti, che può stare anche cifrato nel database (§ 10.1).
 - Non introdurre gestione di password/MFA per gli utenti SSO, né gruppi Authentik per i ruoli
   locali.
 
@@ -79,7 +81,7 @@ per-applicazione:
   validazione dei token fallirebbe. La piattaforma non va collegata alla rete di Sestante.
 - Prima di dare per buono un endpoint, verificarlo sulla discovery dell'istanza reale.
 
-## 4. Blueprint da preparare per l'utente
+## 4. Blueprint da preparare
 
 Dati che servono (chiederli all'utente se non ovvi):
 
@@ -95,14 +97,14 @@ Dati che servono (chiederli all'utente se non ovvi):
   deve restare uguale tra un rilascio e l'altro (con `ManifestStaticFilesStorage` e WhiteNoise
   va bene il nome originale, che WhiteNoise continua a servire). Di solito è l'icona PWA o l'apple-touch-icon che la piattaforma ha già. Verificare
   con `curl -I` che risponda 200 `image/png`. Se un giorno l'URL cambia, la piattaforma lo
-  comunica all'utente insieme al nuovo blueprint;
+  scrive nella issue insieme al nuovo blueprint;
 - tipo di client: `confidential` (app web con backend, il caso normale) oppure `public` + PKCE
   (SPA o app mobile senza backend);
 - eventuali claim extra oltre a `openid profile email`: in particolare se la piattaforma
   mostra la foto dell'utente, lo scope `avatar` (§ 5.1), da aggiungere a `property_mappings`
   con `!Find [authentik_providers_oauth2.scopemapping, [name, "Sestante: avatar"]]`.
 
-Modello (stesso schema del blueprint già validato sull'istanza; l'utente lo salva come
+Modello (stesso schema del blueprint già validato sull'istanza; va salvato come
 `blueprints/provider-<slug>.yaml` e lo aggiunge a `BLUEPRINTS` in `scripts/_sestante.sh`):
 
 ```yaml
@@ -271,7 +273,7 @@ SOCIALACCOUNT_ADAPTER = "<app>.adapters.<Nome>SocialAccountAdapter"
 - **Callback**: con allauth recenti è `/accounts/oidc/sestante/login/callback/`, con versioni
   più vecchie `/accounts/openid_connect/sestante/login/callback/`. Verificarlo sulla versione
   installata (`reverse("openid_connect_callback", kwargs={"provider_id": "sestante"})` in
-  `manage.py shell`, o l'elenco URL) prima di comunicarlo all'utente per il blueprint. Il
+  `manage.py shell`, o l'elenco URL) prima di scriverlo nella issue del blueprint. Il
   launch URL è il corrispondente `/accounts/oidc/sestante/login/?next=/`; con allauth solo
   headless (`HEADLESS_ONLY`) quell'indirizzo dà 404 e il login parte solo con un POST: serve
   una pagina della piattaforma che lo avvii da sola (es. Plancia dalla 3.1.1: `/accesso/sso`),
@@ -314,8 +316,8 @@ Ogni piattaforma, anche quelle esistenti reinstallate da zero, segue la stessa s
 
 1. Procedura del frontend (`docs/INTEGRAZIONE.md` § 4): DNS, clone in `/opt/<repo>`,
    `scripts/installa.sh`, blocco `caddy/sites/<progetto>.caddy`.
-2. L'utente aggiunge/aggiorna `blueprints/provider-<slug>.yaml` in `sestante` e lancia
-   `scripts/aggiorna.sh` di Sestante.
+2. Chiesto con una issue nel repo `sestante` (§ 2), il blueprint `provider-<slug>.yaml` viene aggiunto o
+   aggiornato lì; poi l'utente lancia `scripts/aggiorna.sh` di Sestante.
 3. L'utente copia client id e secret nel `.env` della piattaforma. Si trovano in
    <https://auth.agescicampania.net/if/admin/#/core/providers> → `<Nome> AGESCI Campania` →
    modifica. Le istruzioni di installazione della piattaforma devono indicare questo passo
@@ -332,7 +334,7 @@ nella unit systemd): serve solo a runtime, al momento del login.
 
 - [ ] provider OIDC con id `sestante`, discovery su `https://auth.agescicampania.net/application/o/<slug>/`
 - [ ] client id/secret solo da variabili d'ambiente, chiavi vuote in `.env.template`
-- [ ] callback verificata sulla libreria installata e comunicata all'utente con il blueprint (§ 4)
+- [ ] callback verificata sulla libreria installata e comunicata nella issue con il blueprint (§ 4)
 - [ ] nome (`Nome – di cosa si tratta`), descrizione e icona per l'elenco delle piattaforme (`name`, `meta_description`, `meta_icon`, § 4), URL dell'icona stabile e pubblico
 - [ ] collegamento per email degli utenti esistenti, provisioning dei nuovi
 - [ ] sincronizzazione dei soli ruoli globali da `groups`, con revoca; ruoli locali intatti
@@ -342,7 +344,8 @@ nella unit systemd): serve solo a runtime, al momento del login.
 - [ ] header proxy e impostazioni HTTPS conformi a `INTEGRAZIONE.md` del frontend
 - [ ] nessun riferimento residuo a `agescicampania.org` (issuer, redirect, email)
 - [ ] guida utente della piattaforma aggiornata (come si entra con SSO, cosa cambia per la MFA)
-- [ ] se la piattaforma invita persone nuove: inviti come da § 10, token solo in `.env`
+- [ ] se la piattaforma invita persone nuove: inviti come da § 10, token in `.env` o cifrato nel
+      database (§ 10.1)
 
 ## 9. Registro applicazioni
 
@@ -366,7 +369,7 @@ punto 2). Funzionamento lato Sestante: `docs/INVITI-PIATTAFORME.md`.
 la piattaforma dal token usato, non dai dati inviati, e nega a quell'utente l'accesso alle altre
 piattaforme. Solo la segreteria di Sestante può allargarlo.
 
-### 10.1 Cosa preparare per l'utente
+### 10.1 Cosa preparare
 
 Nel blueprint della piattaforma (§ 4), dopo il binding della policy. Il ruolo è **uno per
 piattaforma**: i permessi sugli inviti creati vanno al ruolo, quindi con un ruolo condiviso le
@@ -415,7 +418,7 @@ Esempio completo, già validato: `blueprints/provider-tana.yaml`.
       roles:
         - !KeyOf ruolo-inviti-<slug>
 
-  # La chiave la genera Authentik: l'utente la copia in .env come SESTANTE_INVITI_TOKEN
+  # La chiave la genera Authentik: l'utente la copia nella piattaforma (vedi sotto)
   - model: authentik_core.token
     identifiers:
       identifier: svc-<slug>-inviti
@@ -426,8 +429,14 @@ Esempio completo, già validato: `blueprints/provider-tana.yaml`.
       description: <Nome> - creazione degli inviti su Sestante
 ```
 
-Nella piattaforma: variabile `SESTANTE_INVITI_TOKEN=` vuota in `.env.template`, con un commento
-che dice dove recuperarla: <https://auth.agescicampania.net/if/admin/#/core/tokens>, token
+Nella piattaforma il token sta in uno di questi due posti, mai in chiaro altrove:
+
+- **in `.env`**: variabile `SESTANTE_INVITI_TOKEN=` vuota in `.env.template`, con un commento che dice
+  dove recuperarla;
+- **cifrato nel database**: lo inserisce dal sito un amministratore della piattaforma e dopo non viene
+  più mostrato. La chiave di cifratura sta fuori dal database.
+
+Si recupera da <https://auth.agescicampania.net/if/admin/#/core/tokens>, token
 `svc-<slug>-inviti`, copia. Senza token la piattaforma funziona lo stesso e non crea inviti:
 assegna il ruolo locale e mostra a chi lo assegna che la persona deve farsi creare l'account
 dalla segreteria.
@@ -435,7 +444,7 @@ dalla segreteria.
 ### 10.2 Chiamate
 
 Sempre all'**URL pubblico** `https://auth.agescicampania.net` (mai l'alias Docker), con
-`Authorization: Bearer <SESTANTE_INVITI_TOKEN>`.
+`Authorization: Bearer <token degli inviti>`.
 
 1. **pk del flusso** di iscrizione (si può tenere in cache):
    `GET /api/v3/flows/instances/sestante-iscrizione-invito/` → campo `pk`.
