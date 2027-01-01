@@ -10,8 +10,6 @@ fasi in `CLAUDE.md`.
 
 - [ ] Estendere la copia cifrata su Drive a Plancia, Tana e frontend (oggi solo Sestante): da decidere
       con l'utente
-- [ ] Verificare il gruppo `gestione-utenti` con una persona della segreteria
-      ([`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md))
 - [ ] Quando Tana esce dalla versione di prova: aggiornare il registro in
       [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 9, `README.md` e la tabella delle fasi
 
