@@ -27,6 +27,8 @@ configurazione di Sestante.
 
 - Permessi globali del ruolo `gestione-utenti`: accesso all'amministrazione, vista e creazione
   utenti, vista gruppi.
+- Link di recupero mandato via email (D-30): il ruolo vede il solo stage `default-recovery-email`, che
+  manda il messaggio; gli altri stage email restano invisibili e nessuno è modificabile.
 - Permessi sui singoli utenti (vista, modifica, reset password):
   - gli utenti creati dalla segreteria li ricevono subito (permessi iniziali);
   - per tutti gli altri utenti non amministratori — creati dagli amministratori, importati —
@@ -37,7 +39,10 @@ configurazione di Sestante.
     (finestra massima di un'ora: per una promozione urgente lanciarlo a mano).
 - Ogni creazione, modifica o eliminazione di utenti e gruppi fatta da un membro di
   `gestione-utenti` genera una **notifica** (email e campanella) al gruppo `authentik Admins`, con il
-  testo di `blueprints/avvisi.yaml`.
+  testo di `blueprints/avvisi.yaml`. Lo stesso vale quando crea o modifica un token o una password per
+  app (D-31): l'avviso riporta l'identificatore, mai la chiave. Chi gestisce gli utenti di solito non ne
+  ha bisogno: se l'avviso arriva inatteso, chiedere alla persona e, nel dubbio, seguire
+  [Operatore compromesso](#operatore-compromesso).
 
 ## Limite noto di Authentik (2026.8)
 
@@ -88,3 +93,27 @@ servono, valutare prima l'effetto di questo limite.
   dalle piattaforme hanno gruppi o ruoli non previsti.
 - **Stato del timer**: `systemctl list-timers sestante-permessi.timer`,
   `journalctl -u sestante-permessi -n 20`.
+
+## Operatore compromesso
+
+Da seguire se l'account di un membro di `gestione-utenti` potrebbe essere in mano ad altri. Lo fa un
+amministratore, **in quest'ordine**: l'account si riattiva solo alla fine.
+
+1. **Disattivarlo**: Directory → Utenti → la persona → Disattiva. Le sessioni su Sestante si chiudono e i
+   token smettono di funzionare. Le sessioni già aperte sulle piattaforme si chiudono lì.
+2. **Eliminare tutti i suoi token**: Directory → Token e password dell'app, cercare il nome utente,
+   selezionare tutto ed eliminare; ripetere la ricerca e controllare che **non ne resti nessuno**. Non
+   basta aspettare la scadenza: quelli non eliminati tornano validi alla riattivazione.
+3. **Controllare che cosa ha fatto**: Eventi → Log, filtrando per il suo nome utente. In particolare:
+   - persone create o modificate, e chi è finito in un gruppo: confrontare i membri di
+     `gestione-utenti`, `admin-multipiattaforma` e `segreteria` con quelli attesi;
+   - password impostate: nel registro l'evento della password è a nome della **persona** a cui è stata
+     cambiata; a nome dell'operatore, nello stesso momento, c'è la modifica di quell'utente;
+   - email cambiate e link di recupero: cercare `password-reset` in Token e password dell'app ed eliminare
+     quelli ancora presenti (chi ne aveva bisogno ne chiede un altro).
+
+   Alle persone coinvolte si corregge l'email se serve, si cambia la password e si chiudono le sessioni.
+4. **Cambiare la password** dell'operatore dalla sua scheda (il link di recupero non funziona su un account
+   disattivato, D-28) e **verificare il secondo fattore** con la persona, al telefono o di persona:
+   eliminare i dispositivi che non riconosce.
+5. **Solo dopo, riattivarlo**, e comunicargli la password per un canale sicuro; al primo accesso la cambia.

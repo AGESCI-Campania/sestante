@@ -174,6 +174,8 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-27 | 2026-12-31 | Dopo l'accesso si vede un elenco delle piattaforme nostro, nello stile della home e in italiano, al posto di quello di Authentik; `/` lo mostra a chi ha la sessione (completa D-23) | [`resources/piattaforme.html`](resources/piattaforme.html), regola nel Caddy del frontend |
 | D-28 | 2026-12-31 | Il recupero della password non riattiva mai un account disattivato, nemmeno con un link mandato da un amministratore: si riattiva solo a mano. Fino al 2026-12-31 aprire il link lo riattivava | [`blueprints/flow-recovery.yaml`](blueprints/flow-recovery.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 | D-29 | 2026-12-31 | Cambiare o recuperare la password scrive solo la password, partendo dai dati aggiornati dell'utente. Un link di recupero vale solo finché l'email dell'account è quella di quando è stato creato | [`blueprints/flow-recovery.yaml`](blueprints/flow-recovery.yaml), [`blueprints/flow-cambio-password.yaml`](blueprints/flow-cambio-password.yaml) |
+| D-30 | 2027-01-01 | La segreteria può mandare via email il link di recupero alle persone che gestisce: il ruolo `gestione-utenti` vede il solo stage `default-recovery-email`, mai gli altri | [`blueprints/rbac-gestione-utenti.yaml`](blueprints/rbac-gestione-utenti.yaml) |
+| D-31 | 2027-01-01 | Token API di chi è in `gestione-utenti`: avviso agli amministratori quando ne crea o modifica uno, e procedura per un operatore compromesso; nessun blocco sul proxy | [`blueprints/avvisi.yaml`](blueprints/avvisi.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 
 ---
 

@@ -13,8 +13,9 @@ metadata:
 #   Li ricevono subito gli utenti creati dalla segreteria (permessi iniziali); per tutti gli
 #   altri utenti non amministratori li assegna, e sugli amministratori li toglie,
 #   scripts/permessi_gestione_utenti.py (ogni ora e a ogni aggiornamento).
+# - Invio del link di recupero via email: vista del solo stage default-recovery-email, mai globale.
 # - Notifica email agli amministratori per ogni creazione/modifica/eliminazione di utenti e
-#   gruppi fatta da un membro di gestione-utenti.
+#   gruppi, e creazione/modifica di token, fatta da un membro di gestione-utenti.
 #
 # Limite noto di Authentik 2026.8: chi può creare o modificare un utente può, via API,
 # inserirlo direttamente in qualunque gruppo non superuser (UserSerializer.validate_groups
@@ -73,6 +74,15 @@ entries:
       - permission: authentik_core.remove_user_from_group
         role: !KeyOf ruolo-gestione-utenti
 
+  # --- Link di recupero via email: Authentik chiede la vista dello stage che manda il messaggio ---
+  # Lo stage è definito in flow-recovery.yaml, applicato prima: qui si aggiunge solo il permesso
+  - model: authentik_stages_email.emailstage
+    identifiers:
+      name: default-recovery-email
+    permissions:
+      - permission: authentik_stages_email.view_emailstage
+        role: !KeyOf ruolo-gestione-utenti
+
   # --- Gruppi di default non usati, con ruoli che darebbero accesso ampio (vedi limite sopra) ---
   - model: authentik_core.group
     state: absent
@@ -91,13 +101,15 @@ entries:
       name: sestante-azioni-gestione-utenti
     attrs:
       expression: |
-        # Vero per creazione/modifica/eliminazione di utenti o gruppi fatta da un membro di
-        # gestione-utenti (blueprint rbac-gestione-utenti.yaml)
+        # Vero per creazione/modifica/eliminazione di utenti o gruppi, e per creazione/modifica di
+        # token, fatta da un membro di gestione-utenti (blueprint rbac-gestione-utenti.yaml)
         event = request.context.get("event")
         if not event or event.action not in ("model_created", "model_updated", "model_deleted"):
             return False
         model = event.context.get("model", {})
-        if model.get("app") != "authentik_core" or model.get("model_name") not in ("user", "group"):
+        if model.get("app") != "authentik_core" or model.get("model_name") not in ("user", "group", "token"):
+            return False
+        if model.get("model_name") == "token" and event.action == "model_deleted":
             return False
         from authentik.core.models import User
         autore = User.objects.filter(pk=event.user.get("pk")).first()

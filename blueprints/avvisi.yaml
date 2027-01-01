@@ -18,7 +18,7 @@ entries:
       expression: |
         CON_EMAIL = False
         AZIONI = {"model_created": "ha creato", "model_updated": "ha modificato", "model_deleted": "ha eliminato"}
-        OGGETTI = {"user": "l'utente", "group": "il gruppo", "invitation": "l'invito"}
+        OGGETTI = {"user": "l'utente", "group": "il gruppo", "invitation": "l'invito", "token": "il token"}
 
         evento = notification.event
         modello = (evento.context or {}).get("model") or {}
@@ -26,7 +26,9 @@ entries:
         azione = AZIONI.get(evento.action)
         oggetto = OGGETTI.get(modello.get("model_name"))
         if azione and oggetto:
-            testo = f"{autore} {azione} {oggetto} «{modello.get('name') or '?'}»."
+            # Dei token l'evento riporta identificatore e scadenza, mai la chiave: qui solo il primo
+            nome = str(modello.get("name") or "?").split(" (expires=")[0]
+            testo = f"{autore} {azione} {oggetto} «{nome}»."
             notification.body = testo
             if CON_EMAIL and user.email:
                 ak_send_email(
@@ -59,7 +61,7 @@ entries:
         # Uguale a sestante-avviso-testo, salvo CON_EMAIL: tenerle allineate
         CON_EMAIL = True
         AZIONI = {"model_created": "ha creato", "model_updated": "ha modificato", "model_deleted": "ha eliminato"}
-        OGGETTI = {"user": "l'utente", "group": "il gruppo", "invitation": "l'invito"}
+        OGGETTI = {"user": "l'utente", "group": "il gruppo", "invitation": "l'invito", "token": "il token"}
 
         evento = notification.event
         modello = (evento.context or {}).get("model") or {}
@@ -67,7 +69,9 @@ entries:
         azione = AZIONI.get(evento.action)
         oggetto = OGGETTI.get(modello.get("model_name"))
         if azione and oggetto:
-            testo = f"{autore} {azione} {oggetto} «{modello.get('name') or '?'}»."
+            # Dei token l'evento riporta identificatore e scadenza, mai la chiave: qui solo il primo
+            nome = str(modello.get("name") or "?").split(" (expires=")[0]
+            testo = f"{autore} {azione} {oggetto} «{nome}»."
             notification.body = testo
             if CON_EMAIL and user.email:
                 ak_send_email(
