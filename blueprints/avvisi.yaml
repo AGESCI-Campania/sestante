@@ -3,10 +3,11 @@ metadata:
   name: Sestante - Avvisi agli amministratori
 
 # Testo leggibile per gli avvisi delle regole di Sestante (inviti-piattaforme.yaml,
-# rbac-gestione-utenti.yaml). I trasporti di serie mostrano i dati grezzi dell'evento, e nelle email
-# l'oggetto è sempre il nome tecnico dell'evento (es. "model_created").
-# Entrambi i trasporti sono di tipo `local` (campanella): la mappatura riscrive notification.body
-# prima del salvataggio e, nel secondo, manda anche l'email. Vanno applicati prima delle regole.
+# rbac-gestione-utenti.yaml) e, in fondo, per quelli sul funzionamento di Authentik. I trasporti di
+# serie mostrano i dati grezzi dell'evento, e nelle email l'oggetto è sempre il nome tecnico
+# dell'evento (es. "model_created").
+# I trasporti sono di tipo `local` (campanella): la mappatura riscrive notification.body
+# prima del salvataggio e, dove previsto, manda anche l'email. Vanno applicati prima delle regole.
 
 entries:
   - model: authentik_events.notificationwebhookmapping
@@ -94,30 +95,148 @@ entries:
       mode: local
       webhook_mapping_body: !KeyOf testo-email
 
-  # --- Destinatario degli avvisi di serie di Authentik ---
-  # Il blueprint di Authentik 2026.8 (default/events-default.yaml) assegna il gruppo con un nome di
-  # campo superato, che viene ignorato: le regole restano senza destinatario e non avvisano nessuno.
-  # Qui si imposta solo il gruppo; trasporti e condizioni restano quelli di serie.
+  # --- Avvisi sul funzionamento di Authentik: aggiornamenti, errori, controlli ---
+  # Sostituiscono le quattro regole di serie (default-notify-*), con testi in inglese e, in Authentik
+  # 2026.8, senza destinatario per un errore nel loro blueprint (default/events-default.yaml).
+  # Campanella ed email insieme, in un'unica mappatura.
+  - model: authentik_events.notificationwebhookmapping
+    id: testo-sistema
+    identifiers:
+      name: sestante-avviso-testo-sistema
+    attrs:
+      name: sestante-avviso-testo-sistema
+      expression: |
+        # sestante-avviso-testo-sistema: la policy sestante-avvisi-sistema cerca questo nome per non
+        # avvisare degli errori di questa stessa mappatura (ciclo infinito). Non toglierlo
+        evento = notification.event
+        dati = evento.context or {}
+        messaggio = str(dati.get("message") or "")
+        consiglio = "Controlla i dettagli nel registro:"
+        if evento.action == "update_available":
+            testo = f"È disponibile la versione {dati.get('new_version') or 'nuova'} di Authentik, il programma che gestisce gli accessi"
+            consiglio = (
+                "Gli accessi continuano a funzionare. Leggi le novità e, se riguardano la sicurezza, "
+                "programma presto l'aggiornamento.\n"
+                f"Novità (in inglese): {dati.get('changelog') or 'https://docs.goauthentik.io/releases/'}\n\nDettagli nel registro:"
+            )
+        elif evento.action == "configuration_warning":
+            testo = "C'è qualcosa da controllare nella gestione degli accessi"
+            consiglio = f"{messaggio}\n\nDettagli nel registro:"
+        elif evento.action == "configuration_error" and dati.get("error"):
+            # Errore in una richiesta di accesso: il messaggio può riportare un indirizzo scritto da chi
+            # ha fatto la richiesta, quindi non va nell'avviso
+            nome = (dati.get("application") or {}).get("name")
+            testo = "Una richiesta di accesso è stata rifiutata perché non valida" + (f" ({nome})" if nome else "")
+            consiglio = (
+                "Se nessuno segnala problemi di accesso di solito non c'è nulla da fare. Se hai appena cambiato "
+                "l'indirizzo o la configurazione di una piattaforma, ricontrollala.\n\nDettagli nel registro:"
+            )
+        elif evento.action == "configuration_error":
+            testo = "C'è un errore nella configurazione degli accessi"
+            consiglio = (
+                "Qualcuno potrebbe non riuscire a entrare.\n"
+                f"Dettaglio tecnico: {messaggio[:300]}\n\nDettagli nel registro:"
+            )
+        elif evento.action == "policy_exception":
+            testo = "Una regola di accesso ha dato errore"
+            consiglio = "Qualcuno potrebbe non riuscire a entrare.\n\nDettagli nel registro:"
+        else:
+            testo = "Un'operazione automatica della gestione degli accessi ha dato errore"
+            consiglio = (
+                "Una piattaforma potrebbe ricevere dati incompleti, o un avviso non essere partito.\n\n"
+                "Dettagli nel registro:"
+            )
+        notification.body = f"{testo}. {messaggio}" if evento.action == "configuration_warning" else f"{testo}."
+        if user.email:
+            ak_send_email(
+                user.email,
+                f"{testo} – Piattaforme Regionali AGESCI Campania",
+                body=(
+                    f"Ciao {user.name or user.username},\n\n{testo}.\n\n{consiglio}\n"
+                    f"https://auth.agescicampania.net/if/admin/#/events/log/{evento.pk}\n\n"
+                    "Ricevi questa email perché amministri l'accesso alle "
+                    "Piattaforme Regionali AGESCI Campania."
+                ),
+            )
+        return {}
+
+  - model: authentik_events.notificationtransport
+    id: trasporto-sistema
+    identifiers:
+      name: sestante-sistema
+    attrs:
+      mode: local
+      webhook_mapping_body: !KeyOf testo-sistema
+
+  - model: authentik_policies_expression.expressionpolicy
+    id: policy-avvisi-sistema
+    identifiers:
+      name: sestante-avvisi-sistema
+    attrs:
+      expression: |
+        # Vero per gli eventi di sistema da segnalare agli amministratori (blueprint avvisi.yaml)
+        from datetime import timedelta
+        from django.utils.timezone import now
+        from authentik.events.models import Notification
+        event = request.context.get("event")
+        if not event or event.action not in (
+            "update_available", "configuration_warning", "configuration_error",
+            "policy_exception", "property_mapping_exception",
+        ):
+            return False
+        # Errore nel testo di questi stessi avvisi: un altro avviso fallirebbe allo stesso modo, all'infinito
+        if "sestante-avviso-testo-sistema" in str(event.context.get("expression") or ""):
+            return False
+        # Gli avvisi di configurazione si ripetono finché il caso non è risolto
+        # (permessi_gestione_utenti.py); degli errori uguali ne basta uno al giorno
+        if event.action in ("update_available", "configuration_warning"):
+            return True
+        uguali = {"event__action": event.action, "created__gte": now() - timedelta(hours=24)}
+        for campo in ("error", "policy_uuid", "expression"):
+            if event.context.get(campo):
+                uguali[f"event__context__{campo}"] = event.context[campo]
+                break
+        else:
+            uguali["event__context__message"] = event.context.get("message")
+        return not Notification.objects.filter(**uguali).exists()
+
+  - model: authentik_events.notificationrule
+    id: regola-avvisi-sistema
+    identifiers:
+      name: sestante-notifica-sistema
+    attrs:
+      severity: warning
+      destination_group: !Find [authentik_core.group, [name, authentik Admins]]
+      transports:
+        - !KeyOf trasporto-sistema
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      order: 0
+      policy: !KeyOf policy-avvisi-sistema
+      target: !KeyOf regola-avvisi-sistema
+
+  # Regole di serie senza destinatario, altrimenti ogni avviso arriverebbe due volte
   - model: authentik_events.notificationrule
     identifiers:
       name: default-notify-configuration-error
     attrs:
-      destination_group: !Find [authentik_core.group, [name, authentik Admins]]
+      destination_group: null
 
   - model: authentik_events.notificationrule
     identifiers:
       name: default-notify-configuration-warning
     attrs:
-      destination_group: !Find [authentik_core.group, [name, authentik Admins]]
+      destination_group: null
 
   - model: authentik_events.notificationrule
     identifiers:
       name: default-notify-update
     attrs:
-      destination_group: !Find [authentik_core.group, [name, authentik Admins]]
+      destination_group: null
 
   - model: authentik_events.notificationrule
     identifiers:
       name: default-notify-exception
     attrs:
-      destination_group: !Find [authentik_core.group, [name, authentik Admins]]
+      destination_group: null
