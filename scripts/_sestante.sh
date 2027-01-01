@@ -17,6 +17,7 @@ BLUEPRINTS=(
 	local/inviti-piattaforme.yaml
 	local/provider-plancia.yaml
 	local/provider-tana.yaml
+	local/provider-timone.yaml
 	local/traduzioni.yaml
 	local/flow-avatar.yaml
 	local/rbac-gestione-utenti.yaml

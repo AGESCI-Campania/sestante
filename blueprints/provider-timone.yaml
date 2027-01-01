@@ -1,0 +1,111 @@
+version: 1
+metadata:
+  name: Sestante - Provider Timone
+
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    id: provider-timone
+    identifiers:
+      name: Timone AGESCI Campania
+    attrs:
+      name: Timone AGESCI Campania
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      client_type: confidential
+      grant_types:
+        - authorization_code
+      sub_mode: hashed_user_id
+      redirect_uris:
+        - url: "https://segreteria.agescicampania.net/accounts/oidc/sestante/login/callback/"
+          matching_mode: strict
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'openid'"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'profile'"]]
+        - !Find [authentik_providers_oauth2.scopemapping, [name, "authentik default OAuth Mapping: OpenID 'email'"]]
+        # Immagine del profilo caricata su Sestante (scope-avatar.yaml)
+        - !Find [authentik_providers_oauth2.scopemapping, [name, "Sestante: avatar"]]
+      # client_id e client_secret sono generati da Authentik. Dopo l'applicazione del
+      # blueprint recuperarli da https://auth.agescicampania.net/if/admin/#/core/providers
+      # → Timone AGESCI Campania → modifica, e copiarli in /opt/timone/.env come
+      # SOCIAL_SESTANTE_CLIENT_ID e SOCIAL_SESTANTE_CLIENT_SECRET.
+
+  - model: authentik_core.application
+    identifiers:
+      slug: timone
+    attrs:
+      name: Timone – Amministrazione regionale
+      slug: timone
+      provider: !Find [authentik_providers_oauth2.oauth2provider, [name, Timone AGESCI Campania]]
+      # all: ogni binding deve passare, compreso sestante-accesso-piattaforme (con any un altro
+      # binding che passa farebbe entrare anche gli invitati di altre piattaforme)
+      policy_engine_mode: all
+      meta_launch_url: "https://segreteria.agescicampania.net/accounts/oidc/sestante/login/?next=/"
+      # Icona nel dashboard: pubblicata da Timone (INTEGRAZIONE-SSO.md § 4)
+      meta_icon: "https://segreteria.agescicampania.net/static/timone/img/pwa/icona-sestante.png"
+      # Testo della scheda nell'elenco delle piattaforme (resources/piattaforme.html)
+      meta_description: "Bilanci degli eventi, note spese, anticipi e comunicazioni di AGESCI Campania, per capi, capicampo e segreteria."
+      # Scheda nascosta finché Timone non è in produzione: allora mettere false (non basta togliere
+      # la riga, il blueprint non riporterebbe il valore di serie). Accesso e inviti funzionano lo stesso.
+      meta_hide: true
+
+  # Utenti invitati da un'altra piattaforma: niente accesso (inviti-piattaforme.yaml)
+  - model: authentik_policies.policybinding
+    identifiers:
+      order: 0
+      policy: !Find [authentik_policies_expression.expressionpolicy, [name, sestante-accesso-piattaforme]]
+      target: !Find [authentik_core.application, [slug, timone]]
+
+  # --- Inviti creati da Timone (inviti-piattaforme.yaml, docs/INVITI-PIATTAFORME.md) ---
+  # Ruolo del solo Timone: i permessi sugli inviti creati vanno al ruolo, quindi un ruolo per
+  # piattaforma (con uno condiviso le piattaforme vedrebbero e revocherebbero gli inviti altrui).
+  - model: authentik_rbac.role
+    id: ruolo-inviti-timone
+    identifiers:
+      name: inviti-timone
+    attrs:
+      permissions:
+        - authentik_stages_invitation.add_invitation
+
+  - model: authentik_rbac.initialpermissions
+    identifiers:
+      name: inviti-timone - inviti creati
+    attrs:
+      role: !KeyOf ruolo-inviti-timone
+      permissions:
+        - !Find [auth.permission, [content_type__app_label, authentik_stages_invitation], [codename, view_invitation]]
+        - !Find [auth.permission, [content_type__app_label, authentik_stages_invitation], [codename, delete_invitation]]
+
+  # Vista del flusso di iscrizione, per leggerne il pk
+  - model: authentik_flows.flow
+    identifiers:
+      slug: sestante-iscrizione-invito
+    permissions:
+      - permission: authentik_flows.view_flow
+        role: !KeyOf ruolo-inviti-timone
+
+  # attributes.piattaforma = slug dell'applicazione: diventa l'unica piattaforma consentita
+  # agli utenti invitati da questo account (insieme al ruolo inviti-timone).
+  - model: authentik_core.user
+    id: svc-timone
+    identifiers:
+      username: svc-timone
+    attrs:
+      name: Timone - inviti
+      type: service_account
+      path: servizi/piattaforme
+      is_active: true
+      attributes:
+        piattaforma: timone
+      roles:
+        - !KeyOf ruolo-inviti-timone
+
+  # La chiave la genera Authentik: recuperarla da Directory → Tokens and App passwords →
+  # svc-timone-inviti → copia, e inserirla in Timone: Impostazioni → Collegamenti → Inviti.
+  - model: authentik_core.token
+    identifiers:
+      identifier: svc-timone-inviti
+    attrs:
+      user: !KeyOf svc-timone
+      intent: api
+      expiring: false
+      description: Timone - creazione degli inviti su Sestante
