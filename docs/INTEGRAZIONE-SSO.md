@@ -172,7 +172,7 @@ Con gli scope `openid profile email`:
 
 | Claim | Uso |
 |---|---|
-| `sub` | identificativo stabile **solo per questa piattaforma** (`sub_mode: hashed_user_id`: lo stesso utente ha `sub` diversi su piattaforme diverse). Chiave dell'account social collegato. |
+| `sub` | identificativo stabile dell'utente, **uguale su tutte le piattaforme** (`sub_mode: hashed_user_id`: è il campo `uid` dell'utente su Authentik). Chiave dell'account social collegato. |
 | `email`, `email_verified` | collegamento agli account esistenti, contatto |
 | `name`, `given_name`, `preferred_username`, `nickname` | anagrafica di base |
 | `groups` | lista dei **nomi** dei gruppi Authentik dell'utente |

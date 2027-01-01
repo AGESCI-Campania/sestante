@@ -16,7 +16,7 @@ d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
 Questo repo segue le linee guida delle piattaforme AGESCI Campania:
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v1.2** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v1.3** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **A ogni nuovo sviluppo, prima di iniziare**: controllare se è uscita una versione nuova delle
   linee guida, se il contratto del frontend è cambiato e se `scripts/_comune.sh` è ancora identico
