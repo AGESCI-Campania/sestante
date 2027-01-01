@@ -5,9 +5,10 @@ services:
       # Logo, favicon, sfondo: serviti su /static/dist/assets/agesci/ (vedi blueprints/brand.yaml)
       - ./resources:/web/dist/assets/agesci:ro
       # Logo incorporato nelle email (cid:logo): Authentik allega sempre questo file, qui
-      # sostituito con il nostro. Bind mount di un file singolo: se logo.png cambia, serve
+      # sostituito con il nostro in piccolo (117x160): alcuni programmi di posta ignorano la misura
+      # data dallo stile e lo mostrano intero. Bind mount di un file singolo: se cambia, serve
       # `docker compose up -d --force-recreate server worker`.
-      - ./resources/logo.png:/web/dist/assets/icons/icon_left_brand.png:ro
+      - ./resources/logo-email.png:/web/dist/assets/icons/icon_left_brand.png:ro
       # Avatar di chi non ha caricato un'immagine (modo `none` di AVATAR_MODI in
       # scripts/_sestante.sh, che restituisce questo file). Bind mount di un file singolo come sopra.
       - ./resources/avatar.png:/web/dist/assets/images/user_default.png:ro
@@ -28,9 +29,10 @@ services:
       # cartella esclusa da git, inclusa nel backup.
       - ./secrets:/sestante-secrets:ro
       # Logo incorporato nelle email (cid:logo): Authentik allega sempre questo file, qui
-      # sostituito con il nostro. Bind mount di un file singolo: se logo.png cambia, serve
+      # sostituito con il nostro in piccolo (117x160): alcuni programmi di posta ignorano la misura
+      # data dallo stile e lo mostrano intero. Bind mount di un file singolo: se cambia, serve
       # `docker compose up -d --force-recreate server worker`.
-      - ./resources/logo.png:/web/dist/assets/icons/icon_left_brand.png:ro
+      - ./resources/logo-email.png:/web/dist/assets/icons/icon_left_brand.png:ro
 
 networks:
   agesci-proxy:
