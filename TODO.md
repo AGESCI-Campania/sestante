@@ -10,8 +10,8 @@ fasi in `CLAUDE.md`.
 
 - [ ] Estendere la copia cifrata su Drive a Plancia, Tana e frontend (oggi solo Sestante): da decidere
       con l'utente
-- [ ] Quando Tana esce dalla versione di prova: aggiornare il registro in
-      [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 9, `README.md` e la tabella delle fasi
+- [ ] Quando Tana esce dalla modalità demo: togliere la nota da `resources/home.html`, dal registro in
+      [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 9, da `README.md` e dalla tabella delle fasi
 
 ---
 

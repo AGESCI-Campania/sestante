@@ -48,7 +48,7 @@ In produzione sul server dedicato, `https://auth.agescicampania.net`. Stato dell
 | Piattaforma | Stato |
 |---|---|
 | Plancia | Collegata |
-| Tana | Collegata (piattaforma in versione di prova) |
+| Tana | Collegata (in produzione, per ora in modalità demo) |
 | Timone | Collegata |
 
 ## Licenza
