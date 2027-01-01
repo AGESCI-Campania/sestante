@@ -308,7 +308,7 @@ Provare con un utente di test, senza gruppi e con una password provvisoria.
   sessione da una regola nel Caddy del frontend. Testi e icone vengono dai blueprint `provider-*.yaml`.
 - Inviti creati dalle piattaforme: [INVITI-PIATTAFORME.md](INVITI-PIATTAFORME.md).
 - Collegamento di una piattaforma: [INTEGRAZIONE-SSO.md](INTEGRAZIONE-SSO.md). I provider di
-  Plancia e Tana sono già creati dai blueprint. Client ID e secret si prendono quando si
+  Plancia, Tana e Timone sono già creati dai blueprint. Client ID e secret si prendono quando si
   installa la piattaforma, da <https://auth.agescicampania.net/if/admin/#/core/providers>. Si
   mettono solo nel `.env` della piattaforma, mai in chat, email o repo.
 

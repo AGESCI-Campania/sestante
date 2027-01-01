@@ -350,7 +350,7 @@ nella unit systemd): serve solo a runtime, al momento del login.
 |---|---|---|---|---|
 | Plancia – Guidoncini Verdi Campania | `plancia` | `https://plancia.agescicampania.net/accounts/oidc/sestante/login/callback/` | `provider-plancia.yaml` | attivo da Plancia 3.0.0; immagine del profilo (scope `avatar`) da 3.0.4; inviti (§ 10): non usati (inviti locali di Plancia) |
 | Tana – Prenotazioni Base Aiello | `tana` | `https://baseaiello.agescicampania.net/accounts/oidc/sestante/login/callback/` | `provider-tana.yaml` | attivo, piattaforma ancora in versione di prova; immagine del profilo (scope `avatar`) da Tana v1.0.6; inviti (§ 10): in uso con l'account `svc-tana` |
-| Timone – Amministrazione regionale | `timone` | `https://segreteria.agescicampania.net/accounts/oidc/sestante/login/callback/` | `provider-timone.yaml` | in sviluppo; immagine del profilo (scope `avatar`); inviti (§ 10): con l'account `svc-timone` |
+| Timone – Amministrazione regionale | `timone` | `https://segreteria.agescicampania.net/accounts/oidc/sestante/login/callback/` | `provider-timone.yaml` | attivo dal 2027-01-01; immagine del profilo (scope `avatar`); inviti (§ 10): con l'account `svc-timone` |
 
 Aggiornare la tabella (nel repo `sestante`) a ogni nuova piattaforma collegata.
 

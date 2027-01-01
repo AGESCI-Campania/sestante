@@ -44,9 +44,9 @@ entries:
       meta_icon: "https://segreteria.agescicampania.net/static/timone/img/pwa/icona-sestante.png"
       # Testo della scheda nell'elenco delle piattaforme (resources/piattaforme.html)
       meta_description: "Bilanci degli eventi, note spese, anticipi e comunicazioni di AGESCI Campania, per capi, capicampo e segreteria."
-      # Scheda nascosta finché Timone non è in produzione: allora mettere false (non basta togliere
-      # la riga, il blueprint non riporterebbe il valore di serie). Accesso e inviti funzionano lo stesso.
-      meta_hide: true
+      # Scheda visibile. Esplicito: è stata nascosta fino alla messa in produzione e, senza questa
+      # riga, il blueprint non riporterebbe il valore di serie.
+      meta_hide: false
 
   # Utenti invitati da un'altra piattaforma: niente accesso (inviti-piattaforme.yaml)
   - model: authentik_policies.policybinding

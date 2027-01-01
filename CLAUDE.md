@@ -58,7 +58,7 @@ data, nello stesso commit. Le più importanti:
 | 0 | Deploy di Sestante sul server dedicato | fatta: amministratori nominali attivi, vecchio server spento. Da completare: nulla: backup cifrato su Google Drive attivo e ripristino del database provato il 2026-12-31 |
 | 1 | Prima integrazione: Plancia | fatta: attiva da Plancia 3.0.0 (registro in `docs/INTEGRAZIONE-SSO.md` § 9) |
 | 2 | Migrazione degli utenti di Plancia e transizione | da verificare con l'utente |
-| 3 | Altre piattaforme: Tana, poi Timone | Tana collegata e con gli inviti in uso, ma ancora in versione di prova; Timone in arrivo, da collegare |
+| 3 | Altre piattaforme: Tana, poi Timone | Tana collegata e con gli inviti in uso, ma ancora in versione di prova; Timone collegato dal 2027-01-01 |
 | 4 | Modulo di consultazione dei ruoli | rimandata: sarà un modulo di Timone, non ancora in sviluppo (D-22) |
 
 Aggiornare la tabella alla fine di ogni fase. Lavori aperti in `TODO.md`.
