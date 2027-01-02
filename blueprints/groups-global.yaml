@@ -13,3 +13,11 @@ entries:
       name: segreteria
     attrs:
       is_superuser: false
+
+  # Pattuglia informatica (D-33): apre solo gli aggiornamenti e lo stato delle piattaforme. Lo assegna solo chi
+  # amministra Sestante: niente permessi per gestione-utenti in rbac-gestione-utenti.yaml.
+  - model: authentik_core.group
+    identifiers:
+      name: tecnici
+    attrs:
+      is_superuser: false

@@ -26,8 +26,13 @@ e **si fida** di identità, MFA e ruoli globali dichiarati da Sestante.
 
 Decisioni già prese (non rimetterle in discussione senza l'utente):
 
-- **Ruoli globali** = gruppi Authentik `admin-multipiattaforma` e `segreteria`, arrivano nel
-  claim `groups`. Li assegna solo chi amministra Sestante.
+- **Ruoli globali** = gruppi Authentik `admin-multipiattaforma`, `segreteria` e `tecnici`, arrivano nel
+  claim `groups`. Si assegnano solo su Sestante, mai dalle piattaforme.
+- **`tecnici`** (ruolo tecnico, D-33; linee guida § 9 e § 10) apre solo la pagina Aggiornamenti della
+  piattaforma, con la stessa conferma dell'identità chiesta agli amministratori, e su Timone anche lo stato
+  delle piattaforme. Nient'altro: nessun dato di persone, nessuna impostazione, nessuna impersonificazione. Si
+  somma agli altri ruoli della persona e si revoca al login se il gruppo non c'è più; alla conferma
+  dell'identità si rileggono i gruppi. Una piattaforma senza pagina Aggiornamenti lo ignora.
 - **Ruoli locali** (es. PGV, CRP, CSQ, admin locale…) restano dati della piattaforma: Sestante
   non li conosce e il flusso SSO non li modifica mai.
 - **MFA solo su Sestante**: la piattaforma non richiede di nuovo la MFA a chi entra via SSO.
@@ -183,7 +188,7 @@ Con gli scope `openid profile email`:
   li manda separati solo se l'account ha quegli attributi, che Sestante non imposta). Per avere i due campi
   separati, la piattaforma divide `name` quando manca `family_name` e permette di correggerli: usare
   `given_name` come nome e ricavare il cognome da `name` ripete il cognome.
-- Considerare solo i gruppi noti (`admin-multipiattaforma`, `segreteria`) e ignorare gli
+- Considerare solo i gruppi noti (`admin-multipiattaforma`, `segreteria`, `tecnici`) e ignorare gli
   altri: l'utente può appartenere anche a gruppi interni di Authentik.
 - Leggere i claim dalla risposta `userinfo`, con l'`id_token` come riserva.
 - Verificare i claim effettivi con un login di prova (es. stampando i dati dell'account

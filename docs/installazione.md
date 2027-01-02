@@ -255,7 +255,7 @@ Il link vale come una password: usarlo subito e non inviarlo a nessuno.
 ### 4. Gruppi globali
 
 In <https://auth.agescicampania.net/if/admin/#/identity/groups> devono esserci
-`admin-multipiattaforma` e `segreteria`. Li crea il blueprint. Se mancano [agesci]:
+`admin-multipiattaforma`, `segreteria` e `tecnici`. Li crea il blueprint. Se mancano [agesci]:
 
 ```bash
 cd /opt/sestante

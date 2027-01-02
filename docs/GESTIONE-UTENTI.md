@@ -16,11 +16,11 @@ entrambi.
 | Entrare nell'amministrazione di Sestante, vedere utenti e gruppi | tutti |
 | Creare utenti | — |
 | Modificare, disattivare, reimpostare la password / inviare il link di recupero | utenti **non** amministratori |
-| Aggiungere o togliere persone dai ruoli globali | solo `admin-multipiattaforma` e `segreteria` |
+| Aggiungere o togliere persone dai ruoli globali | solo `admin-multipiattaforma` e `segreteria`, non `tecnici` |
 
 Non può: modificare amministratori, membri di `gestione-utenti` (sé stesso compreso), account
 di servizio o chiunque abbia accesso all'amministrazione; assegnare ruoli RBAC; aggiungere
-persone ad `authentik Admins` o a `gestione-utenti` dall'interfaccia; cambiare la
+persone ad `authentik Admins`, a `gestione-utenti` o a `tecnici` dall'interfaccia; cambiare la
 configurazione di Sestante.
 
 ## Come funziona
@@ -83,6 +83,12 @@ servono, valutare prima l'effetto di questo limite.
 - **Nuovo ruolo globale** (nuovo gruppo che le piattaforme leggono dal claim `groups`): in
   `blueprints/rbac-gestione-utenti.yaml` aggiungere il gruppo con le due voci `permissions`
   come per `segreteria`, poi commit, push e `scripts/aggiorna.sh`.
+- **Gruppo `tecnici`** (pattuglia informatica, D-33): fa eccezione, lo assegna solo un amministratore, da
+  <https://auth.agescicampania.net/if/admin/#/identity/groups> → `tecnici` → Utenti. Sta in
+  `blueprints/groups-global.yaml`, senza voci `permissions` per la segreteria. Chi ne fa parte può avviare gli
+  aggiornamenti delle piattaforme: metterci solo account nominali. Vale anche qui il
+  [limite noto](#limite-noto-di-authentik-20268): in quel caso l'avviso agli amministratori arriva, ma dice solo
+  che l'utente è stato modificato, non in quale gruppo è entrato. Ogni tanto controllare chi c'è in `tecnici`.
 - **Utenti invitati da una piattaforma** (path `utenti/invitati`, attributo
   `piattaforme_consentite`): entrano solo nella piattaforma che li ha invitati. Per allargare
   l'accesso la segreteria toglie l'attributo (o aggiunge lo slug di un'altra piattaforma) e solo
@@ -125,7 +131,7 @@ amministratore, **in quest'ordine**: l'account si riattiva solo alla fine.
    basta aspettare la scadenza: quelli non eliminati tornano validi alla riattivazione.
 3. **Controllare che cosa ha fatto**: Eventi → Log, filtrando per il suo nome utente. In particolare:
    - persone create o modificate, e chi è finito in un gruppo: confrontare i membri di
-     `gestione-utenti`, `admin-multipiattaforma` e `segreteria` con quelli attesi;
+     `gestione-utenti`, `admin-multipiattaforma`, `segreteria` e `tecnici` con quelli attesi;
    - password impostate: nel registro l'evento della password è a nome della **persona** a cui è stata
      cambiata; a nome dell'operatore, nello stesso momento, c'è la modifica di quell'utente;
    - email cambiate e link di recupero: cercare `password-reset` in Token e password dell'app ed eliminare

@@ -8,7 +8,8 @@ metadata:
 # - Permessi globali del ruolo: vedere e creare utenti, vedere i gruppi, entrare
 #   nell'amministrazione.
 # - Ruoli globali assegnabili: permessi "aggiungi/togli utente" solo sui gruppi elencati sotto.
-#   Nuovo ruolo globale = nuovo gruppo con le stesse due voci `permissions`.
+#   Nuovo ruolo globale = nuovo gruppo con le stesse due voci `permissions`. Fa eccezione `tecnici`
+#   (groups-global.yaml, D-33): lo assegnano solo gli amministratori, quindi qui non compare.
 # - Modifica, disattivazione e reset password: permessi sul singolo utente, mai globali.
 #   Li ricevono subito gli utenti creati dalla segreteria (permessi iniziali); per tutti gli
 #   altri utenti non amministratori li assegna, e sugli amministratori li toglie,

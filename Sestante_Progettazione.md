@@ -59,10 +59,10 @@ l'accesso):
 La configurazione è un blueprint per piattaforma, `blueprints/provider-<slug>.yaml`; il contratto
 verso le piattaforme è [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md).
 
-**Ruoli globali come Gruppi**: si creano due Gruppi Authentik, es. `admin-multipiattaforma` e
-`segreteria`. Authentik include già di serie un claim `groups` nel token (tramite lo scope
+**Ruoli globali come Gruppi**: sono i Gruppi Authentik `admin-multipiattaforma`, `segreteria` e, dal
+2027-01-02, `tecnici` (D-33). Authentik include già di serie un claim `groups` nel token (tramite lo scope
 `profile`); ogni piattaforma, al login, legge questo claim e riconosce se l'utente appartiene
-a uno di quei due gruppi, applicando i permessi corrispondenti **senza bisogno che la
+a uno di quei gruppi, applicando i permessi corrispondenti **senza bisogno che la
 piattaforma stessa gestisca l'assegnazione** — è tutta e sola responsabilità di chi amministra
 Sestante.
 
@@ -178,6 +178,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-30 | 2027-01-01 | La segreteria può mandare via email il link di recupero alle persone che gestisce: il ruolo `gestione-utenti` vede il solo stage `default-recovery-email`, mai gli altri | [`blueprints/rbac-gestione-utenti.yaml`](blueprints/rbac-gestione-utenti.yaml) |
 | D-31 | 2027-01-01 | Token API di chi è in `gestione-utenti`: avviso agli amministratori quando ne crea o modifica uno, e procedura per un operatore compromesso; nessun blocco sul proxy | [`blueprints/avvisi.yaml`](blueprints/avvisi.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 | D-32 | 2027-01-01 | Timone legge gli account di Sestante con un token della persona collegata, da un provider separato riservato a `gestione-utenti`: 15 minuti, nessun rinnovo, nessun account di servizio. Il token ha tutti i poteri della persona, non solo la lettura. Gli amministratori di Sestante che sono nel gruppo non sono esclusi: mentre usano la pagina, Timone ha un token con i loro poteri | [`blueprints/provider-timone-account.yaml`](blueprints/provider-timone-account.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
+| D-33 | 2027-01-02 | Nuovo ruolo globale `tecnici`, per la futura pattuglia informatica: apre la pagina Aggiornamenti delle piattaforme e, su Timone, il loro stato; nessun dato di persone. Lo assegnano solo gli amministratori di Sestante, non `gestione-utenti`. Accettato il limite noto di Authentik (un operatore potrebbe assegnarlo con le API): gli amministratori ricevono l'avviso che l'utente è stato modificato, senza il nome del gruppo | [`blueprints/groups-global.yaml`](blueprints/groups-global.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 
 ---
 

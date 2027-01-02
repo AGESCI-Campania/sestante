@@ -16,7 +16,7 @@ d'ambiente, Blueprints/API di Authentik), non scrittura di codice applicativo.
 Questo repo segue le linee guida delle piattaforme AGESCI Campania:
 <https://raw.githubusercontent.com/AGESCI-Campania/agesci-campania-linee-guida/main/docs/LINEE-GUIDA.md>
 
-- **Linee guida: v2.4** — se la versione pubblicata è più recente, leggere le «Azioni per i
+- **Linee guida: v2.5** — se la versione pubblicata è più recente, leggere le «Azioni per i
   progetti» nel suo `CHANGELOG.md` e segnalarle all'utente; non applicarle senza conferma.
 - **A ogni nuovo sviluppo, prima di iniziare**: controllare se è uscita una versione nuova delle
   linee guida, se il contratto del frontend è cambiato e se `scripts/_comune.sh` è ancora identico
@@ -43,8 +43,9 @@ rimetterle in discussione senza confermare con l'utente; una decisione nuova si 
 data, nello stesso commit. Le più importanti:
 
 - Dominio `auth.agescicampania.net`, mai `.org` (D-03). Pilota: Plancia (D-04).
-- Ruoli globali = gruppi `admin-multipiattaforma` e `segreteria`, nel claim `groups` (di serie
-  nello scope `profile` di Authentik); i ruoli locali restano alle piattaforme (D-05).
+- Ruoli globali = gruppi `admin-multipiattaforma`, `segreteria` e `tecnici`, nel claim `groups` (di serie
+  nello scope `profile` di Authentik); i ruoli locali restano alle piattaforme (D-05). `tecnici` lo
+  assegnano solo gli amministratori di Sestante, mai `gestione-utenti` (D-33).
 - MFA solo su Sestante (D-06), chiesta sempre: anche dopo Google/Apple (D-18) e nel recupero della
   password (D-19).
 - Login locale della pilota: 60 giorni di transizione, si disattiva solo dopo aver verificato un
