@@ -27,12 +27,15 @@ e **si fida** di identità, MFA e ruoli globali dichiarati da Sestante.
 Decisioni già prese (non rimetterle in discussione senza l'utente):
 
 - **Ruoli globali** = gruppi Authentik `admin-multipiattaforma`, `segreteria` e `tecnici`, arrivano nel
-  claim `groups`. Si assegnano solo su Sestante, mai dalle piattaforme.
+  claim `groups`. Si assegnano solo su Sestante, mai dalle piattaforme. Hanno una durata: al massimo 4 ore
+  dall'ultima lettura di `groups`; dopo 30 giorni sono sospesi anche fuori dalla sessione (D-34; § 6,
+  punto 3).
 - **`tecnici`** (ruolo tecnico, D-33; linee guida § 9 e § 10) apre solo la pagina Aggiornamenti della
   piattaforma, con la stessa conferma dell'identità chiesta agli amministratori, e su Timone anche lo stato
   delle piattaforme. Nient'altro: nessun dato di persone, nessuna impostazione, nessuna impersonificazione. Si
   somma agli altri ruoli della persona e si revoca al login se il gruppo non c'è più; alla conferma
-  dell'identità si rileggono i gruppi. Una piattaforma senza pagina Aggiornamenti lo ignora.
+  dell'identità si rileggono i gruppi, e per avviare o annullare un aggiornamento la lettura deve avere meno
+  di 5 minuti (§ 6, punto 3). Una piattaforma senza pagina Aggiornamenti lo ignora.
 - **Ruoli locali** (es. PGV, CRP, CSQ, admin locale…) restano dati della piattaforma: Sestante
   non li conosce e il flusso SSO non li modifica mai.
 - **MFA solo su Sestante**: la piattaforma non richiede di nuovo la MFA a chi entra via SSO.
@@ -224,6 +227,20 @@ piattaforma chiede anche lo scope `avatar`, e il Provider deve avere la mappatur
 3. **Ogni login SSO**: ricalcolare **solo** i ruoli globali da `groups`. Se un ruolo globale
    non c'è più nel claim, va revocato (riportando l'utente al ruolo di default della
    piattaforma). I ruoli locali non si toccano.
+
+   **Durata dei ruoli globali** (D-34, linee guida § 9):
+   - I ruoli globali valgono solo in una sessione aperta con Sestante e per al massimo **4 ore**
+     dall'ultima lettura di `groups`; poi serve un nuovo passaggio da Sestante. Chi entra con un altro
+     metodo non li ha.
+   - Per avviare o annullare un aggiornamento la lettura deve avere meno di **5 minuti**.
+   - Dopo **30 giorni** senza una nuova lettura il ruolo è sospeso anche fuori dalla sessione (email di
+     gestione, ruoli comunicati a Timone) e torna al primo accesso con Sestante.
+   - La sospensione toglie permessi, mai protezioni: i controlli che proteggono l'account (chi può
+     impersonarlo o modificarlo, come può entrare) contano anche i ruoli globali sospesi o scaduti nella
+     sessione.
+   - Ruoli locali e superutenti di emergenza non cambiano.
+   - Per l'impersonificazione e per chi può assegnare i ruoli locali valgono le regole del § 9 delle linee
+     guida, con le relative deroghe.
 4. **MFA**: non chiederla a chi è entrato via Sestante **in questa sessione**. Il criterio deve
    essere il metodo di autenticazione della sessione corrente, **non** "l'utente ha un account
    Sestante collegato": altrimenti un utente collegato che entra con password locale salta la
@@ -347,6 +364,10 @@ nella unit systemd): serve solo a runtime, al momento del login.
 - [ ] nome (`Nome – di cosa si tratta`), descrizione e icona per l'elenco delle piattaforme (`name`, `meta_description`, `meta_icon`, § 4), URL dell'icona stabile e pubblico
 - [ ] collegamento per email degli utenti esistenti, provisioning dei nuovi
 - [ ] sincronizzazione dei soli ruoli globali da `groups`, con revoca; ruoli locali intatti
+- [ ] durata dei ruoli globali (§ 6, punto 3): solo in sessioni aperte con Sestante, 4 ore dall'ultima
+      lettura di `groups`, 5 minuti per avviare o annullare un aggiornamento, sospesi dopo 30 giorni
+- [ ] i controlli che proteggono l'account contano anche i ruoli globali sospesi o scaduti
+- [ ] impersonificazione e assegnazione dei ruoli locali conformi al § 9 delle linee guida
 - [ ] nessuna MFA ripetuta per le sessioni SSO, MFA invariata per il login locale
 - [ ] se la piattaforma mostra foto degli utenti: scope `avatar` e allineamento della foto (§ 6, punto 7)
 - [ ] login locale ancora attivo (transizione)

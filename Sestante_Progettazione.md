@@ -87,7 +87,8 @@ Flusso al login:
    lo crea automaticamente, **senza alcun ruolo locale** — chi ha i permessi per farlo
    (segreteria/admin locale) glielo assegna in un secondo momento, esattamente come oggi.
 5. Ad ogni login successivo, la piattaforma aggiorna solo lo stato dei ruoli globali dal
-   claim `groups`; il ruolo locale non viene mai toccato dal flusso SSO.
+   claim `groups`; il ruolo locale non viene mai toccato dal flusso SSO. I ruoli globali hanno una
+   durata: 4 ore dall'ultima lettura, sospesi dopo 30 giorni (D-34).
 
 **MFA**: si sposta a vivere solo su Sestante. Le piattaforme non richiedono più MFA in
 autonomia — altrimenti l'SSO non elimina davvero il re-login (D-06). Sestante la chiede sempre: anche
@@ -179,6 +180,7 @@ con il rimando a quella nuova. Le decisioni da D-01 a D-08 sono del progetto ini
 | D-31 | 2027-01-01 | Token API di chi è in `gestione-utenti`: avviso agli amministratori quando ne crea o modifica uno, e procedura per un operatore compromesso; nessun blocco sul proxy | [`blueprints/avvisi.yaml`](blueprints/avvisi.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 | D-32 | 2027-01-01 | Timone legge gli account di Sestante con un token della persona collegata, da un provider separato riservato a `gestione-utenti`: 15 minuti, nessun rinnovo, nessun account di servizio. Il token ha tutti i poteri della persona, non solo la lettura. Gli amministratori di Sestante che sono nel gruppo non sono esclusi: mentre usano la pagina, Timone ha un token con i loro poteri | [`blueprints/provider-timone-account.yaml`](blueprints/provider-timone-account.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
 | D-33 | 2027-01-02 | Nuovo ruolo globale `tecnici`, per la futura pattuglia informatica: apre la pagina Aggiornamenti delle piattaforme e, su Timone, il loro stato; nessun dato di persone. Lo assegnano solo gli amministratori di Sestante, non `gestione-utenti`. Accettato il limite noto di Authentik (un operatore potrebbe assegnarlo con le API): gli amministratori ricevono un avviso con i gruppi in cui la persona si trova | [`blueprints/groups-global.yaml`](blueprints/groups-global.yaml), [`docs/GESTIONE-UTENTI.md`](docs/GESTIONE-UTENTI.md) |
+| D-34 | 2027-01-02 | I ruoli globali hanno una durata: valgono solo in una sessione aperta con Sestante, al massimo 4 ore dall'ultima lettura di `groups` (5 minuti per avviare o annullare un aggiornamento); dopo 30 giorni senza una nuova lettura sono sospesi anche fuori dalla sessione. La sospensione toglie permessi, mai protezioni dell'account. La applicano le piattaforme: in Sestante non cambia la configurazione | [`docs/INTEGRAZIONE-SSO.md`](docs/INTEGRAZIONE-SSO.md) § 6 |
 
 ---
 
