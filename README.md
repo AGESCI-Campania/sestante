@@ -5,6 +5,7 @@
 ![Powered by Authentik](https://img.shields.io/badge/powered%20by-Authentik-fb5607.svg)
 ![Docker Compose](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED.svg)
 ![Status](https://img.shields.io/badge/status-in%20produzione-brightgreen.svg)
+[![Linee guida](https://img.shields.io/badge/linee%20guida-v2.6-6F2C91.svg)](https://github.com/AGESCI-Campania/agesci-campania-linee-guida)
 
 Identity Provider SSO condiviso per le piattaforme AGESCI Campania (Plancia, Tana
 e future). Basato su [Authentik](https://goauthentik.io) (open source, MIT).
