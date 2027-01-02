@@ -30,13 +30,19 @@ entries:
             # Dei token l'evento riporta identificatore e scadenza, mai la chiave: qui solo il primo
             nome = str(modello.get("name") or "?").split(" (expires=")[0]
             testo = f"{autore} {azione} {oggetto} «{nome}»."
-            notification.body = testo
+            # Di una persona si dicono anche i gruppi in cui è adesso: l'evento non li riporta
+            gruppi = []
+            if modello.get("model_name") == "user":
+                from authentik.core.models import Group
+                gruppi = sorted(Group.objects.filter(users__pk=modello.get("pk")).values_list("name", flat=True))
+            dettaglio = f"{testo} Ora è in: {', '.join(gruppi)}." if gruppi else testo
+            notification.body = dettaglio
             if CON_EMAIL and user.email:
                 ak_send_email(
                     user.email,
                     f"{testo[:-1]} – Piattaforme Regionali AGESCI Campania",
                     body=(
-                        f"Ciao {user.name or user.username},\n\n{testo}\n\n"
+                        f"Ciao {user.name or user.username},\n\n{dettaglio}\n\n"
                         "Se te lo aspettavi non devi fare nulla. Altrimenti controlla i dettagli:\n"
                         f"https://auth.agescicampania.net/if/admin/#/events/log/{evento.pk}\n\n"
                         "Ricevi questa email perché amministri l'accesso alle "
@@ -73,13 +79,19 @@ entries:
             # Dei token l'evento riporta identificatore e scadenza, mai la chiave: qui solo il primo
             nome = str(modello.get("name") or "?").split(" (expires=")[0]
             testo = f"{autore} {azione} {oggetto} «{nome}»."
-            notification.body = testo
+            # Di una persona si dicono anche i gruppi in cui è adesso: l'evento non li riporta
+            gruppi = []
+            if modello.get("model_name") == "user":
+                from authentik.core.models import Group
+                gruppi = sorted(Group.objects.filter(users__pk=modello.get("pk")).values_list("name", flat=True))
+            dettaglio = f"{testo} Ora è in: {', '.join(gruppi)}." if gruppi else testo
+            notification.body = dettaglio
             if CON_EMAIL and user.email:
                 ak_send_email(
                     user.email,
                     f"{testo[:-1]} – Piattaforme Regionali AGESCI Campania",
                     body=(
-                        f"Ciao {user.name or user.username},\n\n{testo}\n\n"
+                        f"Ciao {user.name or user.username},\n\n{dettaglio}\n\n"
                         "Se te lo aspettavi non devi fare nulla. Altrimenti controlla i dettagli:\n"
                         f"https://auth.agescicampania.net/if/admin/#/events/log/{evento.pk}\n\n"
                         "Ricevi questa email perché amministri l'accesso alle "

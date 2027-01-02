@@ -39,9 +39,11 @@ configurazione di Sestante.
     (finestra massima di un'ora: per una promozione urgente lanciarlo a mano).
 - Ogni creazione, modifica o eliminazione di utenti e gruppi fatta da un membro di
   `gestione-utenti` genera una **notifica** (email e campanella) al gruppo `authentik Admins`, con il
-  testo di `blueprints/avvisi.yaml`. Lo stesso vale quando crea o modifica un token o una password per
-  app (D-31): l'avviso riporta l'identificatore, mai la chiave. Chi gestisce gli utenti di solito non ne
-  ha bisogno: se l'avviso arriva inatteso, chiedere alla persona e, nel dubbio, seguire
+  testo di `blueprints/avvisi.yaml`. Se riguarda una persona che è in qualche gruppo, l'avviso li elenca:
+  «Ora è in: segreteria, tecnici.». Sono i gruppi di quando parte l'avviso, di solito pochi secondi dopo:
+  chi entra ed esce subito da un gruppo può non comparire. L'avviso arriva anche quando crea o modifica un
+  token o una password per app (D-31): riporta l'identificatore, mai la chiave. Chi gestisce gli utenti di
+  solito non ne ha bisogno: se l'avviso arriva inatteso, chiedere alla persona e, nel dubbio, seguire
   [Operatore compromesso](#operatore-compromesso).
 
 ## Pagina «Account e piattaforme» di Timone
@@ -87,8 +89,8 @@ servono, valutare prima l'effetto di questo limite.
   <https://auth.agescicampania.net/if/admin/#/identity/groups> → `tecnici` → Utenti. Sta in
   `blueprints/groups-global.yaml`, senza voci `permissions` per la segreteria. Chi ne fa parte può avviare gli
   aggiornamenti delle piattaforme: metterci solo account nominali. Vale anche qui il
-  [limite noto](#limite-noto-di-authentik-20268): in quel caso l'avviso agli amministratori arriva, ma dice solo
-  che l'utente è stato modificato, non in quale gruppo è entrato. Ogni tanto controllare chi c'è in `tecnici`.
+  [limite noto](#limite-noto-di-authentik-20268): l'avviso agli amministratori elenca i gruppi in cui la
+  persona si trova, quindi se `tecnici` compare inatteso va controllato.
 - **Utenti invitati da una piattaforma** (path `utenti/invitati`, attributo
   `piattaforme_consentite`): entrano solo nella piattaforma che li ha invitati. Per allargare
   l'accesso la segreteria toglie l'attributo (o aggiunge lo slug di un'altra piattaforma) e solo
